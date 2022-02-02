@@ -47,6 +47,15 @@ namespace GeoLibrary.Unit.IO.Facts.GeoJson
         }
 
         [Fact]
+        public void If_linestring_is_valid_then_should_return_geojson_with_non_integer_numbers()
+        {
+            var lineString = new LineString(new[] { new Point(10.5, 20.5), new Point(10.5, 30.5), new Point(0.5, 0.5) });
+            const string expectGeojson = "{\"type\": \"LineString\",\"coordinates\": [[10.5, 20.5], [10.5, 30.5], [0.5, 0.5]]}";
+
+            GeoJsonWriter.Write(lineString).Should().BeEquivalentTo(expectGeojson);
+        }
+
+        [Fact]
         public void If_polygon_with_one_ring_is_valid_then_should_return_geojson()
         {
             var polygon = new Polygon(new[] { new LineString(new[] { new Point(-120, 30), new Point(0, 0), new Point(120, 30), new Point(-120, 30) }) });
