@@ -1,6 +1,5 @@
-using FluentAssertions;
 using GeoLibrary.Model;
-using System;
+using Shouldly;
 using Xunit;
 
 namespace GeoLibrary.Unit.Model.Facts
@@ -12,7 +11,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var point = new Point();
 
-            point.IsValid.Should().BeFalse();
+            point.IsValid.ShouldBeFalse();
         }
 
         [Theory]
@@ -24,7 +23,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var point = new Point(longitude, latitude);
 
-            point.IsValid.Should().BeFalse();
+            point.IsValid.ShouldBeFalse();
         }
 
         [Theory]
@@ -35,7 +34,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var point = new Point(longitude, latitude);
 
-            point.IsValid.Should().BeTrue();
+            point.IsValid.ShouldBeTrue();
         }
 
         [Fact]
@@ -44,7 +43,7 @@ namespace GeoLibrary.Unit.Model.Facts
             var point = new Point();
             var other = 100;
 
-            point.Equals(other).Should().BeFalse();
+            point.Equals(other).ShouldBeFalse();
         }
 
         [Fact]
@@ -53,7 +52,7 @@ namespace GeoLibrary.Unit.Model.Facts
             var point = new Point(100, 50);
             var other = new Point();
 
-            point.Equals(other).Should().BeFalse();
+            point.Equals(other).ShouldBeFalse();
         }
 
         [Fact]
@@ -62,7 +61,7 @@ namespace GeoLibrary.Unit.Model.Facts
             var point = new Point(100, 50);
             var other = new Point(100, 60);
 
-            point.Equals(other).Should().BeFalse();
+            point.Equals(other).ShouldBeFalse();
         }
 
         [Fact]
@@ -71,8 +70,8 @@ namespace GeoLibrary.Unit.Model.Facts
             var point = new Point(100, 50);
             var other = new Point(100, 50);
 
-            point.Equals(other).Should().BeTrue();
-            (point == other).Should().BeTrue();
+            point.Equals(other).ShouldBeTrue();
+            (point == other).ShouldBeTrue();
         }
 
         [Fact]
@@ -80,7 +79,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var point = new Point(100, 50);
 
-            point.Equals(point).Should().BeTrue();
+            point.Equals(point).ShouldBeTrue();
         }
 
         [Fact]
@@ -89,8 +88,8 @@ namespace GeoLibrary.Unit.Model.Facts
             var point = new Point(100.000000003, 50);
             var other = new Point(100, 50.000000003);
 
-            point.Equals(other).Should().BeTrue();
-            (point == other).Should().BeTrue();
+            point.Equals(other).ShouldBeTrue();
+            (point == other).ShouldBeTrue();
         }
 
         [Fact]
@@ -98,7 +97,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             Point point = null, other = null;
 
-            (point == other).Should().BeTrue();
+            (point == other).ShouldBeTrue();
         }
 
         [Fact]
@@ -106,7 +105,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             Point point = new Point(), other = null;
 
-            (point == other).Should().BeFalse();
+            (point == other).ShouldBeFalse();
         }
 
         [Fact]
@@ -114,7 +113,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             Point point = null, other = new Point();
 
-            (point == other).Should().BeFalse();
+            (point == other).ShouldBeFalse();
         }
 
         [Fact]
@@ -124,8 +123,8 @@ namespace GeoLibrary.Unit.Model.Facts
 
             var copied = point.Clone();
 
-            copied.IsValid.Should().BeFalse();
-            (copied is Point).Should().BeTrue();
+            copied.IsValid.ShouldBeFalse();
+            (copied is Point).ShouldBeTrue();
         }
 
         [Fact]
@@ -133,7 +132,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var point = new Point(100, 50);
 
-            point.Clone().Equals(point).Should().BeTrue();
+            point.Clone().Equals(point).ShouldBeTrue();
         }
     }
 }

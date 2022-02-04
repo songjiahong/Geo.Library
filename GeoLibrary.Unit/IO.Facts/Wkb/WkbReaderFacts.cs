@@ -1,6 +1,6 @@
-﻿using FluentAssertions;
-using GeoLibrary.IO.Wkb;
+﻿using GeoLibrary.IO.Wkb;
 using GeoLibrary.Model;
+using Shouldly;
 using System;
 using System.Collections.Generic;
 using Xunit;
@@ -14,7 +14,8 @@ namespace GeoLibrary.Unit.IO.Facts.Wkb
         {
             string wkbHex = null;
 
-            Assert.Throws<ArgumentException>(() => WkbReader.Read(wkbHex)).Message.Should().Be("Invalid hex wkb string");
+            Should.Throw<ArgumentException>(() => WkbReader.Read(wkbHex))
+                .Message.ShouldBe("Invalid hex wkb string");
         }
 
         [Fact]
@@ -24,7 +25,7 @@ namespace GeoLibrary.Unit.IO.Facts.Wkb
             var expectGeo = new Point(2, 4);
 
             var geoResult = WkbReader.Read(hex);
-            geoResult.Equals(expectGeo).Should().BeTrue();
+            geoResult.Equals(expectGeo).ShouldBeTrue();
         }
 
         [Fact]
@@ -34,7 +35,7 @@ namespace GeoLibrary.Unit.IO.Facts.Wkb
             var expectGeo = new Point(116.4100395, 39.9269012);
 
             var geoResult = WkbReader.Read(hex);
-            geoResult.Equals(expectGeo).Should().BeTrue();
+            geoResult.Equals(expectGeo).ShouldBeTrue();
         }
 
         [Fact]
@@ -50,7 +51,7 @@ namespace GeoLibrary.Unit.IO.Facts.Wkb
             });
 
             var geoResult = WkbReader.Read(hex);
-            geoResult.Equals(expectGeo).Should().BeTrue();
+            geoResult.Equals(expectGeo).ShouldBeTrue();
         }
 
         [Fact]
@@ -66,7 +67,7 @@ namespace GeoLibrary.Unit.IO.Facts.Wkb
             });
 
             var geoResult = WkbReader.Read(hex);
-            geoResult.Equals(expectGeo).Should().BeTrue();
+            geoResult.Equals(expectGeo).ShouldBeTrue();
         }
 
         [Fact]
@@ -83,7 +84,7 @@ namespace GeoLibrary.Unit.IO.Facts.Wkb
             });
 
             var geoResult = WkbReader.Read(hex);
-            geoResult.Equals(expectGeo).Should().BeTrue();
+            geoResult.Equals(expectGeo).ShouldBeTrue();
         }
 
         [Fact]
@@ -110,7 +111,7 @@ namespace GeoLibrary.Unit.IO.Facts.Wkb
             });
 
             var geoResult = WkbReader.Read(hex);
-            geoResult.Equals(expectGeo).Should().BeTrue();
+            geoResult.Equals(expectGeo).ShouldBeTrue();
         }
     }
 }

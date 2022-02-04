@@ -1,5 +1,5 @@
-using FluentAssertions;
 using GeoLibrary.Model;
+using Shouldly;
 using Xunit;
 
 namespace GeoLibrary.Unit.Model.Facts
@@ -11,7 +11,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var multiPoint = new MultiPoint();
 
-            multiPoint.IsValid.Should().BeFalse();
+            multiPoint.IsValid.ShouldBeFalse();
         }
 
         [Theory]
@@ -21,7 +21,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var multiPoint = new MultiPoint(new[] { new Point(longitude, latitude) });
 
-            multiPoint.IsValid.Should().BeFalse();
+            multiPoint.IsValid.ShouldBeFalse();
         }
 
         [Fact]
@@ -30,7 +30,7 @@ namespace GeoLibrary.Unit.Model.Facts
             var multiPoint = new MultiPoint(new[] { new Point(-170.1, 90) });
             multiPoint.Geometries.Add(new LineString(new[] { new Point(120, -70) }));
 
-            multiPoint.IsValid.Should().BeFalse();
+            multiPoint.IsValid.ShouldBeFalse();
         }
 
         [Fact]
@@ -38,7 +38,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var multiPoint = new MultiPoint(new[] { new Point(-170.1, 90), new Point(120, -70) });
 
-            multiPoint.IsValid.Should().BeTrue();
+            multiPoint.IsValid.ShouldBeTrue();
         }
 
         [Fact]
@@ -47,7 +47,7 @@ namespace GeoLibrary.Unit.Model.Facts
             var multiPoint = new MultiPoint();
             var other = 100;
 
-            multiPoint.Equals(other).Should().BeFalse();
+            multiPoint.Equals(other).ShouldBeFalse();
         }
 
         [Fact]
@@ -56,7 +56,7 @@ namespace GeoLibrary.Unit.Model.Facts
             var multiPoint = new MultiPoint(new[] { new Point(-170.1, 90) });
             var other = new MultiPoint();
 
-            multiPoint.Equals(other).Should().BeFalse();
+            multiPoint.Equals(other).ShouldBeFalse();
         }
 
         [Fact]
@@ -65,8 +65,8 @@ namespace GeoLibrary.Unit.Model.Facts
             var multiPoint = new MultiPoint(new[] { new Point(-170.1, 90) });
             var other = new MultiPoint(new[] { new Point(-170.1, 100) });
 
-            multiPoint.Equals(other).Should().BeFalse();
-            (multiPoint != other).Should().BeTrue();
+            multiPoint.Equals(other).ShouldBeFalse();
+            (multiPoint != other).ShouldBeTrue();
         }
 
         [Fact]
@@ -75,8 +75,8 @@ namespace GeoLibrary.Unit.Model.Facts
             var multiPoint = new MultiPoint(new[] { new Point(100, 90) });
             var other = new MultiPoint(new[] { new Point(100, 90) });
 
-            multiPoint.Equals(other).Should().BeTrue();
-            (multiPoint == other).Should().BeTrue();
+            multiPoint.Equals(other).ShouldBeTrue();
+            (multiPoint == other).ShouldBeTrue();
         }
 
         [Fact]
@@ -84,7 +84,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var multiPoint = new MultiPoint(new[] { new Point(100, 90) });
 
-            multiPoint.Equals(multiPoint).Should().BeTrue();
+            multiPoint.Equals(multiPoint).ShouldBeTrue();
         }
 
         [Fact]
@@ -92,7 +92,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             MultiPoint multiPoint = null, other = null;
 
-            (multiPoint == other).Should().BeTrue();
+            (multiPoint == other).ShouldBeTrue();
         }
 
         [Fact]
@@ -100,7 +100,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             MultiPoint multiPoint = new MultiPoint(), other = null;
 
-            (multiPoint == other).Should().BeFalse();
+            (multiPoint == other).ShouldBeFalse();
         }
 
         [Fact]
@@ -108,7 +108,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             MultiPoint multiPoint = null, other = new MultiPoint();
 
-            (multiPoint == other).Should().BeFalse();
+            (multiPoint == other).ShouldBeFalse();
         }
 
         [Fact]
@@ -116,7 +116,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var multiPoint = new MultiPoint();
 
-            multiPoint.Clone().IsValid.Should().BeFalse();
+            multiPoint.Clone().IsValid.ShouldBeFalse();
         }
 
         [Fact]
@@ -126,8 +126,8 @@ namespace GeoLibrary.Unit.Model.Facts
 
             var copiedMultiPoint = multiPoint.Clone();
 
-            ReferenceEquals(multiPoint, copiedMultiPoint).Should().BeFalse();
-            copiedMultiPoint.Equals(multiPoint).Should().BeTrue();
+            ReferenceEquals(multiPoint, copiedMultiPoint).ShouldBeFalse();
+            copiedMultiPoint.Equals(multiPoint).ShouldBeTrue();
         }
     }
 }

@@ -1,5 +1,5 @@
-using FluentAssertions;
 using GeoLibrary.Model;
+using Shouldly;
 using Xunit;
 
 namespace GeoLibrary.Unit.Model.Facts
@@ -11,7 +11,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var multiPolygon = new MultiPolygon();
 
-            multiPolygon.IsValid.Should().BeFalse();
+            multiPolygon.IsValid.ShouldBeFalse();
         }
 
         [Fact]
@@ -20,7 +20,7 @@ namespace GeoLibrary.Unit.Model.Facts
             var multiPolygon = new MultiPolygon(new[] { new Polygon(new[] { new LineString(new[] { new Point(30, 20), new Point(45, 40), new Point(10, 40), new Point(30, 20) }) }) });
             multiPolygon.Geometries.Add(new Point(120, -70));
 
-            multiPolygon.IsValid.Should().BeFalse();
+            multiPolygon.IsValid.ShouldBeFalse();
         }
 
         [Fact]
@@ -28,7 +28,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var multiPolygon = new MultiPolygon(new[] { new Polygon(new[] { new LineString(new[] { new Point(30, 20), new Point(45, 40), new Point(10, 40), new Point(30, 20) }) }) });
 
-            multiPolygon.IsValid.Should().BeTrue();
+            multiPolygon.IsValid.ShouldBeTrue();
         }
 
         [Fact]
@@ -37,7 +37,7 @@ namespace GeoLibrary.Unit.Model.Facts
             var multiPolygon = new MultiPolygon();
             var other = 100;
 
-            multiPolygon.Equals(other).Should().BeFalse();
+            multiPolygon.Equals(other).ShouldBeFalse();
         }
 
         [Fact]
@@ -46,7 +46,7 @@ namespace GeoLibrary.Unit.Model.Facts
             var multiPolygon = new MultiPolygon(new[] { new Polygon(new[] { new LineString(new[] { new Point(30, 20), new Point(45, 40), new Point(10, 40), new Point(30, 20) }) }) });
             var other = new MultiPolygon();
 
-            multiPolygon.Equals(other).Should().BeFalse();
+            multiPolygon.Equals(other).ShouldBeFalse();
         }
 
         [Fact]
@@ -55,8 +55,8 @@ namespace GeoLibrary.Unit.Model.Facts
             var multiPolygon = new MultiPolygon(new[] { new Polygon(new[] { new LineString(new[] { new Point(30, 20), new Point(45, 40), new Point(10, 40), new Point(30, 20) }) }) });
             var other = new MultiPolygon(new[] { new Polygon(new[] { new LineString(new[] { new Point(30, 20), new Point(47, 40), new Point(10, 40), new Point(30, 20) }) }) });
 
-            multiPolygon.Equals(other).Should().BeFalse();
-            (multiPolygon != other).Should().BeTrue();
+            multiPolygon.Equals(other).ShouldBeFalse();
+            (multiPolygon != other).ShouldBeTrue();
         }
 
         [Fact]
@@ -65,8 +65,8 @@ namespace GeoLibrary.Unit.Model.Facts
             var multiPolygon = new MultiPolygon(new[] { new Polygon(new[] { new LineString(new[] { new Point(30, 20), new Point(45, 40), new Point(10, 40), new Point(30, 20) }) }) });
             var other = new MultiPolygon(new[] { new Polygon(new[] { new LineString(new[] { new Point(30, 20), new Point(45, 40), new Point(10, 40), new Point(30, 20) }) }) });
 
-            multiPolygon.Equals(other).Should().BeTrue();
-            (multiPolygon == other).Should().BeTrue();
+            multiPolygon.Equals(other).ShouldBeTrue();
+            (multiPolygon == other).ShouldBeTrue();
         }
 
         [Fact]
@@ -74,7 +74,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var multiPolygon = new MultiPolygon(new[] { new Polygon(new[] { new LineString(new[] { new Point(30, 20), new Point(45, 40), new Point(10, 40), new Point(30, 20) }) }) });
 
-            multiPolygon.Equals(multiPolygon).Should().BeTrue();
+            multiPolygon.Equals(multiPolygon).ShouldBeTrue();
         }
 
         [Fact]
@@ -82,7 +82,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             MultiPolygon multiPolygon = null, other = null;
 
-            (multiPolygon == other).Should().BeTrue();
+            (multiPolygon == other).ShouldBeTrue();
         }
 
         [Fact]
@@ -90,7 +90,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             MultiPolygon multiPolygon = new MultiPolygon(), other = null;
 
-            (multiPolygon == other).Should().BeFalse();
+            (multiPolygon == other).ShouldBeFalse();
         }
 
         [Fact]
@@ -98,7 +98,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             MultiPolygon multiPolygon = null, other = new MultiPolygon();
 
-            (multiPolygon == other).Should().BeFalse();
+            (multiPolygon == other).ShouldBeFalse();
         }
 
         [Fact]
@@ -106,7 +106,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var multiPolygon = new MultiPolygon();
 
-            multiPolygon.Clone().IsValid.Should().BeFalse();
+            multiPolygon.Clone().IsValid.ShouldBeFalse();
         }
 
         [Fact]
@@ -116,8 +116,8 @@ namespace GeoLibrary.Unit.Model.Facts
 
             var copiedOne = multiPolygon.Clone();
 
-            ReferenceEquals(multiPolygon, copiedOne).Should().BeFalse();
-            multiPolygon.Equals(copiedOne).Should().BeTrue();
+            ReferenceEquals(multiPolygon, copiedOne).ShouldBeFalse();
+            multiPolygon.Equals(copiedOne).ShouldBeTrue();
         }
     }
 }
