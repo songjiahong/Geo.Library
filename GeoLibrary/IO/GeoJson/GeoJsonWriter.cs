@@ -1,16 +1,14 @@
-﻿using System;
+﻿using GeoLibrary.Interface;
+using GeoLibrary.Model;
+using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Text;
-using GeoLibrary.Model;
 
 namespace GeoLibrary.IO.GeoJson
 {
     public static class GeoJsonWriter
     {
-        private static CultureInfo culture = new CultureInfo("en");
-
         public static string Write(Geometry geometry)
         {
             if (geometry?.IsValid != true)
@@ -130,7 +128,7 @@ namespace GeoLibrary.IO.GeoJson
 
         private static void AppendOnePoint(this StringBuilder builder, Point point)
         {
-            builder.AppendFormat($"[{point.Longitude.ToString(culture)}, {point.Latitude.ToString(culture)}]");
+            builder.AppendFormat($"[{FormatNumber(point.Longitude)}, {FormatNumber(point.Latitude)}]");
         }
 
         private static void AppendMultiPoints(this StringBuilder builder, IList<Point> points)
@@ -146,6 +144,12 @@ namespace GeoLibrary.IO.GeoJson
             }
 
             builder.Append("]");
+        }
+
+
+        private static string FormatNumber(double number)
+        {
+            return number.ToString(System.Globalization.CultureInfo.InvariantCulture);
         }
     }
 }
