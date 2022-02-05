@@ -1,5 +1,6 @@
-using FluentAssertions;
+using GeoLibrary.IO.GeoJson;
 using GeoLibrary.Model;
+using Shouldly;
 using System;
 using System.Collections.Generic;
 using Xunit;
@@ -15,9 +16,9 @@ namespace GeoLibrary.Unit.Operation.Facts
 
             var unionPoint = point.Union(new Point(100, 50));
 
-            unionPoint.IsValid.Should().BeTrue();
-            unionPoint.Equals(point).Should().BeTrue();
-            ReferenceEquals(point, unionPoint).Should().BeFalse();
+            unionPoint.IsValid.ShouldBeTrue();
+            unionPoint.Equals(point).ShouldBeTrue();
+            ReferenceEquals(point, unionPoint).ShouldBeFalse();
         }
 
         [Fact]
@@ -29,11 +30,11 @@ namespace GeoLibrary.Unit.Operation.Facts
             var unionGeo = point1.Union(point2);
             var unionGeo2 = point2.Union(point1);
 
-            (unionGeo is MultiPoint).Should().BeTrue();
-            (unionGeo2 is MultiPoint).Should().BeTrue();
+            (unionGeo is MultiPoint).ShouldBeTrue();
+            (unionGeo2 is MultiPoint).ShouldBeTrue();
 
             var multiPoint = unionGeo as MultiPoint;
-            multiPoint.Count.Should().Be(2);
+            multiPoint.Count.ShouldBe(2);
         }
 
         [Fact]
@@ -45,10 +46,10 @@ namespace GeoLibrary.Unit.Operation.Facts
             var unionGeo = point1.Union(point2);
             var unionGeo2 = point2.Union(point1);
 
-            (unionGeo is Point).Should().BeTrue();
-            unionGeo2.Equals(unionGeo).Should().BeTrue();
+            (unionGeo is Point).ShouldBeTrue();
+            unionGeo2.Equals(unionGeo).ShouldBeTrue();
 
-            unionGeo.Equals(point1).Should().BeTrue();
+            unionGeo.Equals(point1).ShouldBeTrue();
         }
 
         [Fact]
@@ -60,10 +61,10 @@ namespace GeoLibrary.Unit.Operation.Facts
             var unionGeo = point.Union(multiPoint);
             var unionGeo2 = multiPoint.Union(point);
 
-            (unionGeo is MultiPoint).Should().BeTrue();
-            unionGeo2.Equals(unionGeo).Should().BeTrue();
+            (unionGeo is MultiPoint).ShouldBeTrue();
+            unionGeo2.Equals(unionGeo).ShouldBeTrue();
 
-            unionGeo.Equals(multiPoint).Should().BeTrue();
+            unionGeo.Equals(multiPoint).ShouldBeTrue();
         }
 
         [Fact]
@@ -73,7 +74,7 @@ namespace GeoLibrary.Unit.Operation.Facts
             var multiPoint = new MultiPoint();
 
             var unionGeo = point.Union(multiPoint);
-            unionGeo.Should().BeNull();
+            unionGeo.ShouldBeNull();
         }
 
         [Fact]
@@ -82,7 +83,8 @@ namespace GeoLibrary.Unit.Operation.Facts
             var point = new Point();
             var linestring = new LineString();
 
-            Assert.Throws<Exception>(() => point.Union(linestring)).Message.Should().Be("Not supported type!");
+            Should.Throw<Exception>(() => point.Union(linestring))
+                .Message.ShouldBe("Not supported type!");
         }
 
         [Fact]
@@ -91,10 +93,10 @@ namespace GeoLibrary.Unit.Operation.Facts
             var point = new Point();
             var point2 = new Point();
 
-            point.IsIntersects(point2).Should().BeFalse();
+            point.IsIntersects(point2).ShouldBeFalse();
 
             var result = point.Intersection(point2);
-            result.Should().Be(null);
+            result.ShouldBeNull();
         }
 
         [Fact]
@@ -103,10 +105,10 @@ namespace GeoLibrary.Unit.Operation.Facts
             var point1 = new Point(100, 50);
             var point2 = new Point();
 
-            point1.IsIntersects(point2).Should().BeFalse();
+            point1.IsIntersects(point2).ShouldBeFalse();
 
             var result = point1.Intersection(point2);
-            result.Should().Be(null);
+            result.ShouldBeNull();
         }
 
         [Fact]
@@ -115,10 +117,10 @@ namespace GeoLibrary.Unit.Operation.Facts
             var point1 = new Point(100, 50);
             var point2 = new Point(120, 60);
 
-            point1.IsIntersects(point2).Should().BeFalse();
+            point1.IsIntersects(point2).ShouldBeFalse();
 
             var result = point1.Intersection(point2);
-            result.Should().Be(null);
+            result.ShouldBeNull();
         }
 
         [Fact]
@@ -127,11 +129,11 @@ namespace GeoLibrary.Unit.Operation.Facts
             var point1 = new Point(100, 50);
             var point2 = new Point(100, 50);
 
-            point1.IsIntersects(point2).Should().BeTrue();
+            point1.IsIntersects(point2).ShouldBeTrue();
 
             var result = point1.Intersection(point2);
-            result.Should().NotBe(null);
-            result.Equals(point1).Should().BeTrue();
+            result.ShouldNotBeNull();
+            result.Equals(point1).ShouldBeTrue();
         }
 
         [Fact]
@@ -140,10 +142,10 @@ namespace GeoLibrary.Unit.Operation.Facts
             var point1 = new Point(100, 50);
             var multiPoint = new MultiPoint();
 
-            point1.IsIntersects(multiPoint).Should().BeFalse();
+            point1.IsIntersects(multiPoint).ShouldBeFalse();
 
             var result = point1.Intersection(multiPoint);
-            result.Should().Be(null);
+            result.ShouldBeNull();
         }
 
         [Fact]
@@ -152,10 +154,10 @@ namespace GeoLibrary.Unit.Operation.Facts
             var point1 = new Point();
             var multiPoint = new MultiPoint(new[] { new Point(100, 50), new Point(120, -70) });
 
-            point1.IsIntersects(multiPoint).Should().BeFalse();
+            point1.IsIntersects(multiPoint).ShouldBeFalse();
 
             var result = point1.Intersection(multiPoint);
-            result.Should().Be(null);
+            result.ShouldBeNull();
         }
 
         [Theory]
@@ -191,14 +193,14 @@ namespace GeoLibrary.Unit.Operation.Facts
                 new Point(0, 0),
             });
 
-            point.IsIntersects(polygon).Should().Equals(inside);
-            polygon.IsIntersects(point).Should().Equals(inside);
-            polygon.IsPointInside(point).Should().Equals(inside);
+            point.IsIntersects(polygon).ShouldBe(inside);
+            polygon.IsIntersects(point).ShouldBe(inside);
+            polygon.IsPointInside(point).ShouldBe(inside);
         }
 
         [Theory]
-        [InlineData(30, 17, true)]
-        [InlineData(20, 23.9, false)]
+        [InlineData(30, 17, true)] // inside polygon
+        [InlineData(22, 22, false)] // inside hole
         public void If_point_with_a_polygon_with_whole_then_should_return_intersect_check_correctly(double longitude, double latitude, bool inside)
         {
             var point = new Point(longitude, latitude);
@@ -208,9 +210,9 @@ namespace GeoLibrary.Unit.Operation.Facts
                 new LineString(new[] { new Point(30, 20), new Point(20, 15), new Point(20, 25), new Point(30, 20) })
             });
 
-            point.IsIntersects(polygon).Should().Equals(inside);
-            polygon.IsIntersects(point).Should().Equals(inside);
-            polygon.IsPointInside(point).Should().Equals(inside);
+            point.IsIntersects(polygon).ShouldBe(inside);
+            polygon.IsIntersects(point).ShouldBe(inside);
+            polygon.IsPointInside(point).ShouldBe(inside);
         }
 
         [Fact]
@@ -227,7 +229,7 @@ namespace GeoLibrary.Unit.Operation.Facts
                     break;
                 }
             }
-            isIntesect.Should().BeFalse();
+            isIntesect.ShouldBeFalse();
         }
 
         [Theory]
@@ -259,9 +261,9 @@ namespace GeoLibrary.Unit.Operation.Facts
                     new Point(17.02721, 58.747865) })
             });
 
-            point.IsIntersects(polygon).Should().Be(inside);
-            polygon.IsIntersects(point).Should().Be(inside);
-            polygon.IsPointInside(point).Should().Be(inside);
+            point.IsIntersects(polygon).ShouldBe(inside);
+            polygon.IsIntersects(point).ShouldBe(inside);
+            polygon.IsPointInside(point).ShouldBe(inside);
         }
     }
 }

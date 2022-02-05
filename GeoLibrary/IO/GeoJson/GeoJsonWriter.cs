@@ -1,8 +1,9 @@
-﻿using System;
+﻿using GeoLibrary.Interface;
+using GeoLibrary.Model;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using GeoLibrary.Model;
 
 namespace GeoLibrary.IO.GeoJson
 {
@@ -52,41 +53,43 @@ namespace GeoLibrary.IO.GeoJson
 
         private static void BuildPoint(StringBuilder builder, Point point)
         {
-            AppendType(builder, GeoJsonTypes.Point);
-            AppendOnePoint(builder, point);
+            builder.AppendType(GeoJsonTypes.Point);
+            builder.AppendOnePoint(point);
             builder.Append("}");
         }
 
         private static void BuildMultiPoint(StringBuilder builder, MultiPoint multiPoint)
         {
-            AppendType(builder, GeoJsonTypes.MultiPoint);
-            AppendMultiPoints(builder, multiPoint.Geometries.Select(x => x as Point).ToList());
+            builder.AppendType(GeoJsonTypes.MultiPoint);
+            builder.AppendMultiPoints(multiPoint.Geometries.Select(x => x as Point).ToList());
             builder.Append("}");
         }
 
         private static void BuildLineString(StringBuilder builder, LineString lineString)
         {
-            AppendType(builder, GeoJsonTypes.LineString);
-            AppendMultiPoints(builder, lineString.Coordinates);
+            builder.AppendType(GeoJsonTypes.LineString);
+            builder.AppendMultiPoints(lineString.Coordinates);
             builder.Append("}");
         }
 
         private static void BuildPolygon(StringBuilder builder, Polygon polygon)
         {
-            AppendType(builder, GeoJsonTypes.Polygon);
+            builder.AppendType(GeoJsonTypes.Polygon);
             BuildPolygonInternal(builder, polygon);
             builder.Append("}");
         }
 
         private static void BuildMultiPolygon(StringBuilder builder, MultiPolygon multiPolygon)
         {
-            AppendType(builder, GeoJsonTypes.MultiPolygon);
+            builder.AppendType(GeoJsonTypes.MultiPolygon);
             builder.Append("[");
             var polygons = multiPolygon.Geometries.Select(x => x as Polygon).ToList();
             for (var i = 0; i < polygons.Count; i++)
             {
                 if (i > 0)
+                {
                     builder.Append(", ");
+                }
 
                 BuildPolygonInternal(builder, polygons[i]);
             }
@@ -101,42 +104,52 @@ namespace GeoLibrary.IO.GeoJson
             for (var idxRing = 0; idxRing < polygon.Count; idxRing++)
             {
                 if (idxRing > 0)
+                {
                     builder.Append(", ");
+                }
 
-                AppendMultiPoints(builder, polygon[idxRing].Coordinates);
+                builder.AppendMultiPoints(polygon[idxRing].Coordinates);
             }
             builder.Append("]");
         }
 
-        private static void AppendType(StringBuilder builder, string type)
+        private static void AppendType(this StringBuilder builder, string type)
         {
             builder.Append("{");
             builder.Append($"\"type\": \"{type}\"");
             builder.Append(",");
-            AppendCoordinatesHead(builder);
+            builder.AppendCoordinatesHead();
         }
 
-        private static void AppendCoordinatesHead(StringBuilder builder)
+        private static void AppendCoordinatesHead(this StringBuilder builder)
         {
             builder.Append("\"coordinates\": ");
         }
 
-        private static void AppendOnePoint(StringBuilder builder, Point point)
+        private static void AppendOnePoint(this StringBuilder builder, Point point)
         {
-            builder.Append($"[{point.Longitude}, {point.Latitude}]");
+            builder.AppendFormat($"[{FormatNumber(point.Longitude)}, {FormatNumber(point.Latitude)}]");
         }
 
-        private static void AppendMultiPoints(StringBuilder builder, IList<Point> points)
+        private static void AppendMultiPoints(this StringBuilder builder, IList<Point> points)
         {
             builder.Append("[");
             for (var i = 0; i < points.Count; i++)
             {
                 if (i > 0)
+                {
                     builder.Append(", ");
-                AppendOnePoint(builder, points[i]);
+                }
+                builder.AppendOnePoint(points[i]);
             }
 
             builder.Append("]");
+        }
+
+
+        private static string FormatNumber(double number)
+        {
+            return number.ToString(System.Globalization.CultureInfo.InvariantCulture);
         }
     }
 }

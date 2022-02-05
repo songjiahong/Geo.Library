@@ -1,5 +1,5 @@
-using FluentAssertions;
 using GeoLibrary.Model;
+using Shouldly;
 using Xunit;
 
 namespace GeoLibrary.Unit.Model.Facts
@@ -11,24 +11,24 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var lineString = new LineString();
 
-            lineString.IsEmpty.Should().BeTrue();
-            lineString.IsValid.Should().BeFalse();
+            lineString.IsEmpty.ShouldBeTrue();
+            lineString.IsValid.ShouldBeFalse();
         }
 
         [Fact]
         public void If_linestring_with_invalid_point_then_it_should_be_invalid()
         {
-            var lineString = new LineString(new [] { new Point(-180.1, 90) });
+            var lineString = new LineString(new[] { new Point(-180.1, 90) });
 
-            lineString.IsValid.Should().BeFalse();
+            lineString.IsValid.ShouldBeFalse();
         }
 
         [Fact]
         public void If_linestring_with_valid_point_then_it_should_be_valid()
         {
-            var lineString = new LineString(new [] { new Point(-120, 30) });
+            var lineString = new LineString(new[] { new Point(-120, 30) });
 
-            lineString.IsValid.Should().BeTrue();
+            lineString.IsValid.ShouldBeTrue();
         }
 
         [Fact]
@@ -36,7 +36,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var lineString = new LineString(new[] { new Point(-120, 30) });
 
-            lineString.IsClosed.Should().BeTrue();
+            lineString.IsClosed.ShouldBeTrue();
         }
 
         [Fact]
@@ -44,7 +44,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var lineString = new LineString(new[] { new Point(-120, 30), new Point(20, 70) });
 
-            lineString.IsClosed.Should().BeFalse();
+            lineString.IsClosed.ShouldBeFalse();
         }
 
         [Fact]
@@ -52,7 +52,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var lineString = new LineString(new[] { new Point(-120, 30), new Point(20, 70), new Point(0, 0), new Point(-120, 30) });
 
-            lineString.IsClosed.Should().BeTrue();
+            lineString.IsClosed.ShouldBeTrue();
         }
 
         [Fact]
@@ -61,9 +61,9 @@ namespace GeoLibrary.Unit.Model.Facts
             var lineString = new LineString(new[] { new Point(-120, 30), new Point(20, 70), new Point(20, 70), new Point(0, 0), new Point(-120, 30), new Point(-120, 30) });
             var expectedLineString = new LineString(new[] { new Point(-120, 30), new Point(20, 70), new Point(0, 0), new Point(-120, 30) });
 
-            (lineString == expectedLineString).Should().BeFalse();
+            (lineString == expectedLineString).ShouldBeFalse();
             lineString.Simplify();
-            (lineString == expectedLineString).Should().BeTrue();
+            (lineString == expectedLineString).ShouldBeTrue();
         }
 
         [Fact]
@@ -73,7 +73,7 @@ namespace GeoLibrary.Unit.Model.Facts
             var expectedLineString = new LineString(new[] { new Point(-120, 30), new Point(20, 70), new Point(20, 30), new Point(20, 0), new Point(0, 0), new Point(-120, 30) });
 
             lineString.Simplify(false);
-            (lineString == expectedLineString).Should().BeTrue();
+            (lineString == expectedLineString).ShouldBeTrue();
         }
 
         [Fact]
@@ -83,7 +83,7 @@ namespace GeoLibrary.Unit.Model.Facts
             var expectedLineString = new LineString(new[] { new Point(-120, 30), new Point(20, 70), new Point(20, 0), new Point(0, 0), new Point(-120, 30) });
 
             lineString.Simplify(true);
-            (lineString == expectedLineString).Should().BeTrue();
+            (lineString == expectedLineString).ShouldBeTrue();
         }
 
         [Fact]
@@ -92,47 +92,47 @@ namespace GeoLibrary.Unit.Model.Facts
             var lineString = new LineString();
             var other = new Point();
 
-            lineString.Equals(other).Should().BeFalse();
+            lineString.Equals(other).ShouldBeFalse();
         }
 
         [Fact]
         public void A_valid_linestring_should_not_equal_an_invalid_linestring()
         {
-            var lineString = new LineString(new [] { new Point(-120, 30) });
+            var lineString = new LineString(new[] { new Point(-120, 30) });
             var other = new LineString();
 
-            lineString.Equals(other).Should().BeFalse();
-            (lineString != other).Should().BeTrue();
+            lineString.Equals(other).ShouldBeFalse();
+            (lineString != other).ShouldBeTrue();
         }
 
         [Fact]
         public void Two_valid_linestrings_with_different_points_should_not_equal()
         {
-            var lineString = new LineString(new [] { new Point(-120, 30) });
-            var other = new LineString(new [] { new Point(120, 50) });
+            var lineString = new LineString(new[] { new Point(-120, 30) });
+            var other = new LineString(new[] { new Point(120, 50) });
 
-            lineString.Equals(other).Should().BeFalse();
-            (lineString == other).Should().BeFalse();
+            lineString.Equals(other).ShouldBeFalse();
+            (lineString == other).ShouldBeFalse();
         }
 
         [Fact]
         public void Two_valid_linestrings_with_different_length_should_not_equal()
         {
-            var lineString = new LineString(new [] { new Point(120, 50) });
-            var other = new LineString(new [] { new Point(120, 50), new Point(100, 30) });
+            var lineString = new LineString(new[] { new Point(120, 50) });
+            var other = new LineString(new[] { new Point(120, 50), new Point(100, 30) });
 
-            lineString.Equals(other).Should().BeFalse();
-            (lineString == other).Should().BeFalse();
+            lineString.Equals(other).ShouldBeFalse();
+            (lineString == other).ShouldBeFalse();
         }
 
         [Fact]
         public void Two_valid_linestrings_with_same_points_should_equal()
         {
-            var lineString = new LineString(new [] { new Point(120, 50) });
-            var other = new LineString(new [] { new Point(120, 50) });
+            var lineString = new LineString(new[] { new Point(120, 50) });
+            var other = new LineString(new[] { new Point(120, 50) });
 
-            lineString.Equals(other).Should().BeTrue();
-            (lineString == other).Should().BeTrue();
+            lineString.Equals(other).ShouldBeTrue();
+            (lineString == other).ShouldBeTrue();
         }
 
         [Fact]
@@ -140,7 +140,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var lineString = new LineString(new[] { new Point(120, 50) });
 
-            lineString.Equals(lineString).Should().BeTrue();
+            lineString.Equals(lineString).ShouldBeTrue();
         }
 
         [Fact]
@@ -148,7 +148,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             LineString lineString = null, other = null;
 
-            (lineString == other).Should().BeTrue();
+            (lineString == other).ShouldBeTrue();
         }
 
         [Fact]
@@ -156,7 +156,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             LineString lineString = new LineString(), other = null;
 
-            (lineString == other).Should().BeFalse();
+            (lineString == other).ShouldBeFalse();
         }
 
         [Fact]
@@ -164,7 +164,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             LineString lineString = null, other = new LineString();
 
-            (lineString == other).Should().BeFalse();
+            (lineString == other).ShouldBeFalse();
         }
 
         [Fact]
@@ -172,7 +172,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var lineString = new LineString();
 
-            lineString.Clone().IsValid.Should().BeFalse();
+            lineString.Clone().IsValid.ShouldBeFalse();
         }
 
         [Fact]
@@ -180,7 +180,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var lineString = new LineString(new[] { new Point(120, 50) });
 
-            lineString.Clone().Equals(lineString).Should().BeTrue();
+            lineString.Clone().Equals(lineString).ShouldBeTrue();
         }
     }
 }

@@ -1,5 +1,5 @@
-﻿using FluentAssertions;
-using GeoLibrary.Model;
+﻿using GeoLibrary.Model;
+using Shouldly;
 using Xunit;
 
 namespace GeoLibrary.Unit.Extension.Facts
@@ -13,7 +13,7 @@ namespace GeoLibrary.Unit.Extension.Facts
             var p1 = new Point(0, 0);
             var p2 = new Point(5, 0);
 
-            point.IsBetweenLinear(p1, p2).Should().BeTrue();
+            point.IsBetweenLinear(p1, p2).ShouldBeTrue();
         }
 
         [Fact]
@@ -23,7 +23,7 @@ namespace GeoLibrary.Unit.Extension.Facts
             var p1 = new Point(0, 0);
             var p2 = new Point(5, 0);
 
-            point.IsBetweenLinear(p1, p2).Should().BeFalse();
+            point.IsBetweenLinear(p1, p2).ShouldBeFalse();
         }
 
         [Fact]
@@ -33,7 +33,7 @@ namespace GeoLibrary.Unit.Extension.Facts
             var p1 = new Point(0, 0);
             var p2 = new Point(0, 3);
 
-            point.IsBetweenLinear(p1, p2).Should().BeTrue();
+            point.IsBetweenLinear(p1, p2).ShouldBeTrue();
         }
 
         [Fact]
@@ -43,7 +43,7 @@ namespace GeoLibrary.Unit.Extension.Facts
             var p1 = new Point(0, 0);
             var p2 = new Point(0, 5);
 
-            point.IsBetweenLinear(p1, p2).Should().BeFalse();
+            point.IsBetweenLinear(p1, p2).ShouldBeFalse();
         }
 
         [Fact]
@@ -52,8 +52,8 @@ namespace GeoLibrary.Unit.Extension.Facts
             var p1 = new Point(0, 0);
             var p2 = new Point(0, 3);
 
-            p1.IsBetweenLinear(p1, p2).Should().BeTrue();
-            p2.IsBetweenLinear(p1, p2).Should().BeTrue();
+            p1.IsBetweenLinear(p1, p2).ShouldBeTrue();
+            p2.IsBetweenLinear(p1, p2).ShouldBeTrue();
         }
 
         [Fact]
@@ -63,7 +63,7 @@ namespace GeoLibrary.Unit.Extension.Facts
             var p1 = new Point(0, 0);
             var p2 = new Point(3, 3);
 
-            point.IsBetweenLinear(p1, p2).Should().BeTrue();
+            point.IsBetweenLinear(p1, p2).ShouldBeTrue();
         }
 
         [Fact]
@@ -73,7 +73,7 @@ namespace GeoLibrary.Unit.Extension.Facts
             var p1 = new Point(0, 0);
             var p2 = new Point(5, 5);
 
-            point.IsBetweenLinear(p1, p2).Should().BeFalse();
+            point.IsBetweenLinear(p1, p2).ShouldBeFalse();
         }
 
         [Fact]
@@ -83,8 +83,8 @@ namespace GeoLibrary.Unit.Extension.Facts
             var p2 = new Point(-118.40, 33.94);
             var expectDistance = 2886.44444283798329974715782394574671655;
 
-            p1.HaversineDistanceTo(p2).Equals(expectDistance).Should().BeTrue();
-            p2.HaversineDistanceTo(p1).Equals(expectDistance).Should().BeTrue();
+            p1.HaversineDistanceTo(p2).Equals(expectDistance).ShouldBeTrue();
+            p2.HaversineDistanceTo(p1).Equals(expectDistance).ShouldBeTrue();
         }
     }
 }
