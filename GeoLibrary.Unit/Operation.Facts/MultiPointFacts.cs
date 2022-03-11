@@ -1,5 +1,5 @@
-﻿using FluentAssertions;
-using GeoLibrary.Model;
+﻿using GeoLibrary.Model;
+using Shouldly;
 using System;
 using Xunit;
 
@@ -14,7 +14,7 @@ namespace GeoLibrary.Unit.Operation.Facts
             var multiPoint1 = new MultiPoint();
 
             var result = multiPoint.Union(multiPoint1);
-            result.Should().BeNull();
+            result.ShouldBeNull();
         }
 
         [Fact]
@@ -24,7 +24,7 @@ namespace GeoLibrary.Unit.Operation.Facts
             var point = new Point();
 
             var result = multiPoint.Union(point);
-            result.Equals(multiPoint).Should().BeTrue();
+            result.Equals(multiPoint).ShouldBeTrue();
         }
 
         [Fact]
@@ -33,7 +33,8 @@ namespace GeoLibrary.Unit.Operation.Facts
             var multiPoint = new MultiPoint();
             var linestring = new LineString();
 
-            Assert.Throws<Exception>(() => multiPoint.Union(linestring)).Message.Should().Be("Not supported type!");
+            Should.Throw<Exception>(() => multiPoint.Union(linestring))
+                .Message.ShouldBe("Not supported type!");
         }
 
         [Fact]
@@ -45,7 +46,7 @@ namespace GeoLibrary.Unit.Operation.Facts
             var expectedMultiPoint = new MultiPoint(new[] { new Point(120, 60), new Point(100, 50), new Point(120, -70) });
 
             var result = multiPoint1.Union(multiPoint2);
-            result.Equals(expectedMultiPoint).Should().BeTrue();
+            result.Equals(expectedMultiPoint).ShouldBeTrue();
         }
 
         [Fact]
@@ -54,8 +55,8 @@ namespace GeoLibrary.Unit.Operation.Facts
             var multiPoint = new MultiPoint();
             var point = new Point(100, 50);
 
-            multiPoint.IsIntersects(point).Should().BeFalse();
-            multiPoint.Intersection(point).Should().BeNull();
+            multiPoint.IsIntersects(point).ShouldBeFalse();
+            multiPoint.Intersection(point).ShouldBeNull();
         }
 
         [Fact]
@@ -64,8 +65,8 @@ namespace GeoLibrary.Unit.Operation.Facts
             var multiPoint = new MultiPoint(new[] { new Point(110, 50), new Point(120, 60) });
             var point = new Point(100, 50);
 
-            multiPoint.IsIntersects(point).Should().BeFalse();
-            multiPoint.Intersection(point).Should().BeNull();
+            multiPoint.IsIntersects(point).ShouldBeFalse();
+            multiPoint.Intersection(point).ShouldBeNull();
         }
 
         [Fact]
@@ -76,10 +77,10 @@ namespace GeoLibrary.Unit.Operation.Facts
 
             var expectedResult = new Point(110, 50);
 
-            multiPoint1.IsIntersects(multiPoint2).Should().BeTrue();
+            multiPoint1.IsIntersects(multiPoint2).ShouldBeTrue();
 
             var result = multiPoint1.Intersection(multiPoint2);
-            result.Equals(expectedResult).Should().BeTrue();
+            result.Equals(expectedResult).ShouldBeTrue();
         }
     }
 }

@@ -1,5 +1,5 @@
-﻿using FluentAssertions;
-using GeoLibrary.Model;
+﻿using GeoLibrary.Model;
+using Shouldly;
 using Xunit;
 
 namespace GeoLibrary.Unit.Model.Facts
@@ -11,10 +11,10 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var polygon = new Polygon();
 
-            polygon.Count.Should().Be(0);
-            polygon.IsEmpty.Should().BeTrue();
-            polygon.IsValid.Should().BeFalse();
-            polygon.HasHole.Should().BeFalse();
+            polygon.Count.ShouldBe(0);
+            polygon.IsEmpty.ShouldBeTrue();
+            polygon.IsValid.ShouldBeFalse();
+            polygon.HasHole.ShouldBeFalse();
         }
 
         [Fact]
@@ -22,9 +22,9 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var polygon = new Polygon(new[] { new LineString(new[] { new Point(-180.1, 90) }) });
 
-            polygon.Count.Should().Be(1);
-            polygon.IsValid.Should().BeFalse();
-            polygon.HasHole.Should().BeFalse();
+            polygon.Count.ShouldBe(1);
+            polygon.IsValid.ShouldBeFalse();
+            polygon.HasHole.ShouldBeFalse();
         }
 
         [Fact]
@@ -32,7 +32,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var polygon = new Polygon(new[] { new LineString(new[] { new Point(-120, 30), new Point(120, 30) }) });
 
-            polygon.IsValid.Should().BeFalse();
+            polygon.IsValid.ShouldBeFalse();
         }
 
         [Fact]
@@ -40,7 +40,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var polygon = new Polygon(new[] { new LineString(new[] { new Point(-120, 30), new Point(0, 0), new Point(120, 30), new Point(-120, 30) }) });
 
-            polygon.IsValid.Should().BeTrue();
+            polygon.IsValid.ShouldBeTrue();
         }
 
         [Fact]
@@ -49,7 +49,7 @@ namespace GeoLibrary.Unit.Model.Facts
             var polygon = new Polygon();
             var other = new Point();
 
-            polygon.Equals(other).Should().BeFalse();
+            polygon.Equals(other).ShouldBeFalse();
         }
 
         [Fact]
@@ -58,8 +58,8 @@ namespace GeoLibrary.Unit.Model.Facts
             var polygon = new Polygon(new[] { new LineString(new[] { new Point(-120, 30), new Point(0, 0), new Point(120, 30), new Point(-120, 30) }) });
             var other = new Polygon();
 
-            polygon.Equals(other).Should().BeFalse();
-            (polygon != other).Should().BeTrue();
+            polygon.Equals(other).ShouldBeFalse();
+            (polygon != other).ShouldBeTrue();
         }
 
         [Fact]
@@ -68,8 +68,8 @@ namespace GeoLibrary.Unit.Model.Facts
             var polygon = new Polygon(new[] { new LineString(new[] { new Point(-120, 30), new Point(0, 0), new Point(120, 30), new Point(-120, 30) }) });
             var other = new Polygon(new[] { new LineString(new[] { new Point(-120, 30), new Point(0, 0), new Point(120, 30), new Point(-120, 30) }) });
 
-            polygon.Equals(other).Should().BeTrue();
-            (polygon != other).Should().BeFalse();
+            polygon.Equals(other).ShouldBeTrue();
+            (polygon != other).ShouldBeFalse();
         }
 
         [Fact]
@@ -77,7 +77,7 @@ namespace GeoLibrary.Unit.Model.Facts
         {
             var polygon = new Polygon();
 
-            polygon.Clone().IsValid.Should().BeFalse();
+            polygon.Clone().IsValid.ShouldBeFalse();
         }
 
         [Fact]
@@ -87,8 +87,8 @@ namespace GeoLibrary.Unit.Model.Facts
 
             var copied = polygon.Clone();
 
-            copied.IsValid.Should().BeTrue();
-            copied.Equals(polygon).Should().BeTrue();
+            copied.IsValid.ShouldBeTrue();
+            copied.Equals(polygon).ShouldBeTrue();
         }
 
         [Fact]
@@ -98,7 +98,7 @@ namespace GeoLibrary.Unit.Model.Facts
             var expectedCentroid = new Point(0, 0);
 
             var centroid = polygon.CalculateCentroid();
-            centroid.Equals(expectedCentroid).Should().BeTrue();
+            centroid.Equals(expectedCentroid).ShouldBeTrue();
         }
 
         [Fact]
@@ -108,13 +108,13 @@ namespace GeoLibrary.Unit.Model.Facts
             var expectedCentroid = new Point(3, -3);
 
             var centroid = polygon.CalculateCentroid();
-            centroid.Equals(expectedCentroid).Should().BeTrue();
+            centroid.Equals(expectedCentroid).ShouldBeTrue();
         }
 
         [Fact]
         public void Simple_polygon_should_have_centroid_on_center()
         {
-            var polygon = new Polygon(new []
+            var polygon = new Polygon(new[]
             {
                 new Point(0, 0),
                 new Point(5, 0),
@@ -129,13 +129,13 @@ namespace GeoLibrary.Unit.Model.Facts
             var expectedCentroid = new Point(2.595238095238095, 2.214285714285714);
 
             var centroid = polygon.CalculateCentroid();
-            centroid.Equals(expectedCentroid).Should().BeTrue();
+            centroid.Equals(expectedCentroid).ShouldBeTrue();
         }
 
         [Fact]
         public void Polygon_with_one_hole_should_have_centroid_on_center()
         {
-            var polygon = new Polygon(new []
+            var polygon = new Polygon(new[]
                 {
                     new LineString(new [] {
                         new Point(-1, -1), new Point(3, -1), new Point(3, 3), new Point(-1, 3), new Point(-1, -1)
@@ -148,7 +148,7 @@ namespace GeoLibrary.Unit.Model.Facts
             var expectedCentroid = new Point(1, 1);
 
             var centroid = polygon.CalculateCentroid();
-            centroid.Equals(expectedCentroid).Should().BeTrue();
+            centroid.Equals(expectedCentroid).ShouldBeTrue();
         }
 
         [Fact]
@@ -169,7 +169,7 @@ namespace GeoLibrary.Unit.Model.Facts
             var expectedArea = 21d;
 
             var area = polygon.Area;
-            area.Equals(expectedArea).Should().BeTrue();
+            area.Equals(expectedArea).ShouldBeTrue();
         }
 
         [Fact]
@@ -188,7 +188,7 @@ namespace GeoLibrary.Unit.Model.Facts
             var expectedArea = 12d;
 
             var area = polygon.Area;
-            area.Equals(expectedArea).Should().BeTrue();
+            area.Equals(expectedArea).ShouldBeTrue();
         }
     }
 }

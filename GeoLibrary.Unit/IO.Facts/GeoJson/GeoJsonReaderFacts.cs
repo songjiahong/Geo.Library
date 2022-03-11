@@ -1,6 +1,6 @@
-﻿using FluentAssertions;
-using GeoLibrary.IO.GeoJson;
+﻿using GeoLibrary.IO.GeoJson;
 using GeoLibrary.Model;
+using Shouldly;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -24,8 +24,8 @@ namespace GeoLibrary.Unit.IO.Facts.GeoJson
         {
             const string geojson = "{\"type\": \"Point\",\"coordinates\": [10, 20]";
 
-            Assert.Throws<ArgumentException>(() => GeoJsonReader.Read(geojson))
-                .Message.Should().BeEquivalentTo("Invalid json object!");
+            Should.Throw<ArgumentException>(() => GeoJsonReader.Read(geojson))
+                .Message.ShouldBe("Invalid json object!");
         }
 
         [Fact]
@@ -35,7 +35,7 @@ namespace GeoLibrary.Unit.IO.Facts.GeoJson
             var expectGeo = new Point(10, 20);
 
             var resultGeo = GeoJsonReader.Read(geojson);
-            resultGeo.Equals(expectGeo).Should().BeTrue();
+            resultGeo.ShouldBe(expectGeo);
         }
 
         [Fact]
@@ -54,7 +54,7 @@ namespace GeoLibrary.Unit.IO.Facts.GeoJson
                     var expectGeo = new Point(10.1, 20.2);
 
                     var resultGeo = GeoJsonReader.Read(geojson);
-                    resultGeo.Equals(expectGeo).Should().BeTrue();
+                    resultGeo.ShouldBe(expectGeo);
                 }
             }
             finally
@@ -70,7 +70,7 @@ namespace GeoLibrary.Unit.IO.Facts.GeoJson
             var expectGeo = new Point(10, 20);
 
             var resultGeo = GeoJsonReader.Read(geojson);
-            resultGeo.Equals(expectGeo).Should().BeTrue();
+            resultGeo.ShouldBe(expectGeo);
         }
 
         [Fact]
@@ -87,7 +87,7 @@ namespace GeoLibrary.Unit.IO.Facts.GeoJson
             });
 
             var resultGeo = GeoJsonReader.Read(geojson);
-            resultGeo.Equals(expectGeo).Should().BeTrue();
+            resultGeo.ShouldBe(expectGeo);
         }
 
         [Fact]
@@ -104,7 +104,7 @@ namespace GeoLibrary.Unit.IO.Facts.GeoJson
             });
 
             var resultGeo = GeoJsonReader.Read(geojson);
-            resultGeo.Equals(expectGeo).Should().BeTrue();
+            resultGeo.ShouldBe(expectGeo);
         }
 
         [Fact]
@@ -128,7 +128,7 @@ namespace GeoLibrary.Unit.IO.Facts.GeoJson
             });
 
             var resultGeo = GeoJsonReader.Read(geojson);
-            resultGeo.Equals(expectGeo).Should().BeTrue();
+            resultGeo.ShouldBe(expectGeo);
         }
 
         [Fact]
@@ -156,7 +156,7 @@ namespace GeoLibrary.Unit.IO.Facts.GeoJson
             });
 
             var resultGeo = GeoJsonReader.Read(geojson);
-            resultGeo.Equals(expectGeo).Should().BeTrue();
+            resultGeo.ShouldBe(expectGeo);
         }
 
         [Fact]
@@ -191,7 +191,7 @@ namespace GeoLibrary.Unit.IO.Facts.GeoJson
             });
 
             var resultGeo = GeoJsonReader.Read(geojson);
-            resultGeo.Equals(expectGeo).Should().BeTrue();
+            resultGeo.ShouldBe(expectGeo);
         }
     }
 }

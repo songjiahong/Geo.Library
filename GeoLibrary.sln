@@ -36,4 +36,7 @@ Global
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {206A4601-29C9-4508-93C7-AF0AB4CF0AB8}
 	EndGlobalSection
+	GlobalSection(MonoDevelopProperties) = preSolution
+		version = 1.2.0
+	EndGlobalSection
 EndGlobal
