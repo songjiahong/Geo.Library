@@ -12,7 +12,6 @@ namespace GeoLibrary.Operation
             {
                 return false;
             }
-
             return point2.Equals(point1);
         }
 
@@ -22,7 +21,6 @@ namespace GeoLibrary.Operation
             {
                 return false;
             }
-
             return multiPoint.Geometries.Any(x => x.Equals(point));
         }
 
@@ -40,7 +38,6 @@ namespace GeoLibrary.Operation
                     return true;
                 }
             }
-
             return false;
         }
 
@@ -106,20 +103,27 @@ namespace GeoLibrary.Operation
 
                 if (lineString[i].Latitude.LessOrEqual(point.Latitude))
                 {
-                    if (lineString[i + 1].Latitude.GreaterThan(point.Latitude))     // an upward crossing
+                    if (lineString[i + 1].Latitude.GreaterThan(point.Latitude))
                     {
-                        if (IsLeft(lineString[i], lineString[i + 1], point) > 0)    // P left of  edge
-                        { ++wn; }
+                        // an upward crossing
+                        if (IsLeft(lineString[i], lineString[i + 1], point) > 0)
+                        {
+                            // P left of  edge
+                            ++wn;
+                        }
                     }
                 }
                 else
                 {
-                    if (lineString[i + 1].Latitude.LessOrEqual(point.Latitude))     // a downward crossing
+                    if (lineString[i + 1].Latitude.LessOrEqual(point.Latitude))
                     {
-                        if (IsLeft(lineString[i], lineString[i + 1], point) < 0)    // P right of  edge
-                        { --wn; }
+                        // a downward crossing
+                        if (IsLeft(lineString[i], lineString[i + 1], point) < 0)
+                        {
+                            // P right of  edge
+                            --wn;
+                        }
                     }
-
                 }
             }
 
@@ -186,7 +190,7 @@ namespace GeoLibrary.Operation
             var val = (p.Latitude - p0.Latitude) * (p1.Longitude - p0.Longitude) - (p.Longitude - p0.Longitude) * (p1.Latitude - p0.Latitude);
             if (val.AlmostEqual(0) == false)
             {
-                return true;
+                return false;
             }
 
             var minX = Math.Min(p0.Longitude, p1.Longitude);
