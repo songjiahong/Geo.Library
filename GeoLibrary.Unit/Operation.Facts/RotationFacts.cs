@@ -1,10 +1,6 @@
 ﻿using GeoLibrary.Model;
 using GeoLibrary.Operation;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Shouldly;
 using Xunit;
 
 namespace GeoLibrary.Unit.Operation.Facts
@@ -24,8 +20,8 @@ namespace GeoLibrary.Unit.Operation.Facts
             var rotatedPoint1 = rotation.Convert(regularPoint1);
             var rotatedPoint2 = rotation.Convert(regularPoint2);
 
-            //regularPoint1.IsIntersects(regularPoint1).ShouldBeFalse();
-            //regularPoint2.IsIntersects(regularPoint2).ShouldBeFalse();            
+            regularPoint1.IsIntersects(rotatedPoint1).ShouldBeFalse();
+            regularPoint2.IsIntersects(rotatedPoint2).ShouldBeFalse();
         }
     }
 }

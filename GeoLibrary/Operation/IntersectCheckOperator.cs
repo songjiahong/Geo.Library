@@ -9,7 +9,9 @@ namespace GeoLibrary.Operation
         public static bool IsIntersects(Point point1, Point point2)
         {
             if (point2?.IsValid != true)
+            {
                 return false;
+            }
 
             return point2.Equals(point1);
         }
@@ -17,7 +19,9 @@ namespace GeoLibrary.Operation
         public static bool IsIntersects(Point point, MultiPoint multiPoint)
         {
             if (point?.IsValid != true || multiPoint?.IsValid != true)
+            {
                 return false;
+            }
 
             return multiPoint.Geometries.Any(x => x.Equals(point));
         }
@@ -25,7 +29,9 @@ namespace GeoLibrary.Operation
         public static bool IsIntersects(MultiPoint multiPoint1, MultiPoint multiPoint2)
         {
             if (multiPoint1?.IsValid != true || multiPoint2?.IsValid != true)
+            {
                 return false;
+            }
 
             foreach (Point point in multiPoint1.Geometries)
             {
@@ -47,13 +53,19 @@ namespace GeoLibrary.Operation
         public static bool IsIntersects(Point point, Polygon polygon)
         {
             if (point?.IsValid != true || polygon?.IsValid != true)
+            {
                 return false;
+            }
 
             var isIntersect = IsInside(point, polygon[0]);
             if (isIntersect == -1)
+            {
                 return false;
+            }
             if (isIntersect == 0)
+            {
                 return true;
+            }
 
             if (polygon.Count > 1)
             {
@@ -62,9 +74,13 @@ namespace GeoLibrary.Operation
                 {
                     isIntersect = IsInside(point, polygon[i]);
                     if (isIntersect == 0)
+                    {
                         return true;
+                    }
                     if (isIntersect == 1)
+                    {
                         return false;
+                    }
                 }
             }
 
@@ -84,19 +100,26 @@ namespace GeoLibrary.Operation
             for (int i = 0; i < lineString.Count - 1; i++)
             {
                 if (IsOnSegment(point, lineString[i], lineString[i + 1]))
+                {
                     return 0;
+                }
 
                 if (lineString[i].Latitude.LessOrEqual(point.Latitude))
                 {
                     if (lineString[i + 1].Latitude.GreaterThan(point.Latitude))     // an upward crossing
+                    {
                         if (IsLeft(lineString[i], lineString[i + 1], point) > 0)    // P left of  edge
-                            ++wn;
+                        { ++wn; }
+                    }
                 }
                 else
                 {
                     if (lineString[i + 1].Latitude.LessOrEqual(point.Latitude))     // a downward crossing
+                    {
                         if (IsLeft(lineString[i], lineString[i + 1], point) < 0)    // P right of  edge
-                            --wn;
+                        { --wn; }
+                    }
+
                 }
             }
 
@@ -124,10 +147,14 @@ namespace GeoLibrary.Operation
 
             var val = (p1x - p0x) * (p2y - p0y) - (p2x - p0x) * (p1y - p0y);
             if (val < 0)
+            {
                 return -1;
+            }
 
             if (val > 0)
+            {
                 return 1;
+            }
 
             return 0;
         }
@@ -148,7 +175,9 @@ namespace GeoLibrary.Operation
                     var minVal = Math.Min(p0.Latitude, p1.Latitude);
                     var maxVal = Math.Max(p0.Latitude, p1.Latitude);
                     if (p.Latitude.LessOrEqual(maxVal) && p.Latitude.GreaterOrEqual(minVal))
+                    {
                         return true;
+                    }
                 }
 
                 return false;
@@ -156,7 +185,9 @@ namespace GeoLibrary.Operation
 
             var val = (p.Latitude - p0.Latitude) * (p1.Longitude - p0.Longitude) - (p.Longitude - p0.Longitude) * (p1.Latitude - p0.Latitude);
             if (val.AlmostEqual(0) == false)
-                return false;
+            {
+                return true;
+            }
 
             var minX = Math.Min(p0.Longitude, p1.Longitude);
             var maxX = Math.Max(p0.Longitude, p1.Longitude);
