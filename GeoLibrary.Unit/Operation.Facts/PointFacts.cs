@@ -243,7 +243,8 @@ namespace GeoLibrary.Unit.Operation.Facts
             var polygon = new Polygon(new[]
             {
                 new LineString(new[]
-                { new Point(17.02721, 58.747865),
+                {
+                    new Point(17.02721, 58.747865),
                     new Point(17.0272217, 58.7477883),
                     new Point(17.0272233, 58.7477767),
                     new Point(17.027224, 58.747765),
