@@ -119,5 +119,14 @@ namespace GeoLibrary.Unit.Model.Facts
             ReferenceEquals(multiPolygon, copiedOne).ShouldBeFalse();
             multiPolygon.Equals(copiedOne).ShouldBeTrue();
         }
+
+        [Fact]
+        public void If_point_in_multipolygon_then_should_be_true_for_intersect()
+        {
+            var multiPolygon = new MultiPolygon(new[] { new Polygon(new[] { new LineString(new[] { new Point(30, 20), new Point(45, 40), new Point(10, 40), new Point(30, 20) }) }) });
+            var point = new Point(30, 20);
+
+            multiPolygon.IsPointInside(point).ShouldBeTrue();
+        }
     }
 }

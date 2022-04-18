@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <Authors>Jiahong Song</Authors>
     <Company></Company>
     <Description>Geo 2D library to read/write to geojson/wkt/wkb and do intersection, union, difference etc calculation. Support point, lineString, mulitpoint, polygon, multipolygon.</Description>
@@ -11,10 +11,10 @@
     <PackageTags>geo,wkt,wkb,geojson</PackageTags>
     <PackageProjectUrl>https://github.com/songjiahong/Geo.Library</PackageProjectUrl>
     <PackageLicenseUrl></PackageLicenseUrl>
-    <AssemblyVersion>1.2.0.0</AssemblyVersion>
-    <FileVersion>1.2.0.0</FileVersion>
+    <AssemblyVersion>1.2.1.0</AssemblyVersion>
+    <FileVersion>1.2.1.0</FileVersion>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
-    <ReleaseVersion>1.2.0</ReleaseVersion>
+    <ReleaseVersion>1.2.1</ReleaseVersion>
   </PropertyGroup>
 
   <ItemGroup>

@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using GeoLibrary.Operation;
+using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace GeoLibrary.Model
@@ -42,6 +44,42 @@ namespace GeoLibrary.Model
         public override int GetHashCode()
         {
             return base.GetHashCode();
+        }
+
+        public bool IsPointInside(Point point)
+        {
+            return IsIntersects(point);
+        }
+
+        public override bool IsIntersects(Geometry other)
+        {
+            switch (other)
+            {
+                case Point point:
+                    foreach (Polygon polygon in Geometries)
+                    {
+                        if (IntersectCheckOperator.IsIntersects(point, polygon))
+                        {
+                            return true;
+                        }
+                    }
+                    return false;
+                case MultiPoint multiPoint:
+                    foreach (Point pt in multiPoint.Geometries)
+                    {
+                        foreach (Polygon polygon in Geometries)
+                        {
+                            if (IntersectCheckOperator.IsIntersects(pt, polygon))
+                            {
+                                return true;
+                            }
+                        }
+                    }
+                    return false;
+                case Polygon polygon:
+                default:
+                    throw new Exception("Not supported type!");
+            }
         }
 
         public static bool operator ==(MultiPolygon left, MultiPolygon right)
