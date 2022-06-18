@@ -148,17 +148,9 @@ namespace GeoLibrary.IO.Wkt
             return points;
         }
 
-        private static void ClearStringBuilder(StringBuilder builder)
-        {
-            if (builder.Length > 0)
-            {
-                builder.Remove(0, builder.Length);
-            }
-        }
-
         private static double ReadDouble(TextReader reader, StringBuilder builder)
         {
-            ClearStringBuilder(builder);
+            builder.Clear();
             // skip whitespaces in head
             SkipWhiteSpaces(reader);
 
