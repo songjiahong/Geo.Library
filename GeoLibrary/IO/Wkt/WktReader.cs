@@ -183,7 +183,7 @@ namespace GeoLibrary.IO.Wkt
 
         private static bool IsLetter(char ch)
         {
-            return ch != -1 && ch >= 'a' && ch <= 'z' || ch >= 'A' && ch <= 'Z';
+            return (uint)((ch | 0x20) - 'a') <= 'z' - 'a';
         }
 
         private static void VerifyChar(TextReader reader, char @char)
