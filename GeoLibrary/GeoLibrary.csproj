@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFrameworks>netstandard2.0;netstandard2.1</TargetFrameworks>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <Version>1.2.1</Version>
     <Authors>Jiahong Song</Authors>
@@ -16,6 +16,11 @@
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <ReleaseVersion>1.2.1</ReleaseVersion>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="IO/Wkt/WktReader.Netstandard2.cs" Condition="'$(TargetFramework)'=='netstandard2.1'" />
+    <Compile Remove="IO/Wkt/WktReader.Netstandard21.cs" Condition="'$(TargetFramework)'=='netstandard2.0'" />
+  </ItemGroup>
 
   <ItemGroup>
     <None Include="..\LICENSE">
