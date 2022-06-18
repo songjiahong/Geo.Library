@@ -178,8 +178,11 @@ namespace GeoLibrary.IO.Wkt
 
         private static bool IsDigit(char ch)
         {
-            return ch != -1 && ch >= '0' && ch <= '9' || ch == '.' || ch == '-' || ch == 'e' || ch == 'E';
+            return IsBetween(ch, '0', '9') || ch == '.' || ch == '-' || ch == 'e' || ch == 'E';
         }
+
+        private static bool IsBetween(char c, char minInclusive, char maxInclusive) =>
+            (uint)(c - minInclusive) <= (uint)(maxInclusive - minInclusive);
 
         private static bool IsLetter(char ch)
         {
