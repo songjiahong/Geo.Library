@@ -162,10 +162,35 @@ namespace GeoLibrary.IO.Wkt
             // skip whitespaces in head
             SkipWhiteSpaces(reader);
 
-            while (IsDigit((char)reader.Peek()))
-                builder.Append((char)reader.Read());
+            var style = NumberStyles.None;
+            while (true)
+            {
+                var ch = (char)reader.Peek();
 
-            return builder.Length == 0 ? throw new ArgumentException("Invalid number") : double.Parse(builder.ToString(), NumberStyles.AllowDecimalPoint | NumberStyles.AllowExponent | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
+                if (IsBetween(ch, '0', '9'))
+                {
+                }
+                else if (ch == '.')
+                {
+                    style |= NumberStyles.AllowDecimalPoint;
+                }
+                else if (ch == '-')
+                {
+                    style |= NumberStyles.AllowLeadingSign;
+                }
+                else if (ch == 'e' || ch == 'E')
+                {
+                    style |= NumberStyles.AllowExponent;
+                }
+                else
+                {
+                    break;
+                }
+
+                builder.Append((char)reader.Read());
+            }
+
+            return builder.Length == 0 ? throw new ArgumentException("Invalid number") : double.Parse(builder.ToString(), style, CultureInfo.InvariantCulture);
         }
 
         private static void SkipWhiteSpaces(TextReader reader)
@@ -174,11 +199,6 @@ namespace GeoLibrary.IO.Wkt
             {
                 reader.Read();
             }
-        }
-
-        private static bool IsDigit(char ch)
-        {
-            return IsBetween(ch, '0', '9') || ch == '.' || ch == '-' || ch == 'e' || ch == 'E';
         }
 
         private static bool IsBetween(char c, char minInclusive, char maxInclusive) =>
