@@ -40,7 +40,7 @@ namespace GeoLibrary.IO.Wkt
         {
             while (IsLetter((char)reader.Peek()))
             {
-                builder.Append((char) reader.Read());
+                builder.Append((char)reader.Read());
             }
 
             return builder.ToString().ToUpperInvariant();
@@ -148,24 +148,41 @@ namespace GeoLibrary.IO.Wkt
             return points;
         }
 
-        private static void ClearStringBuilder(StringBuilder builder)
-        {
-            if (builder.Length > 0)
-            {
-                builder.Remove(0, builder.Length);
-            }
-        }
-
         private static double ReadDouble(TextReader reader, StringBuilder builder)
         {
-            ClearStringBuilder(builder);
+            builder.Clear();
             // skip whitespaces in head
             SkipWhiteSpaces(reader);
 
-            while (IsDigit((char)reader.Peek()))
-                builder.Append((char)reader.Read());
+            var style = NumberStyles.None;
+            while (true)
+            {
+                var ch = (char)reader.Peek();
 
-            return builder.Length == 0 ? throw new ArgumentException("Invalid number") : double.Parse(builder.ToString(), CultureInfo.InvariantCulture);
+                if (IsBetween(ch, '0', '9'))
+                {
+                }
+                else if (ch == '.')
+                {
+                    style |= NumberStyles.AllowDecimalPoint;
+                }
+                else if (ch == '-')
+                {
+                    style |= NumberStyles.AllowLeadingSign;
+                }
+                else if (ch == 'e' || ch == 'E')
+                {
+                    style |= NumberStyles.AllowExponent;
+                }
+                else
+                {
+                    break;
+                }
+
+                builder.Append((char)reader.Read());
+            }
+
+            return builder.Length == 0 ? throw new ArgumentException("Invalid number") : double.Parse(builder.ToString(), style, CultureInfo.InvariantCulture);
         }
 
         private static void SkipWhiteSpaces(TextReader reader)
@@ -176,14 +193,12 @@ namespace GeoLibrary.IO.Wkt
             }
         }
 
-        private static bool IsDigit(char ch)
-        {
-            return ch != -1 && ch >= '0' && ch <= '9' || ch == '.' || ch == '-' || ch == 'e' || ch == 'E';
-        }
+        private static bool IsBetween(char c, char minInclusive, char maxInclusive) =>
+            (uint)(c - minInclusive) <= (uint)(maxInclusive - minInclusive);
 
         private static bool IsLetter(char ch)
         {
-            return ch != -1 && ch >= 'a' && ch <= 'z' || ch >= 'A' && ch <= 'Z';
+            return (uint)((ch | 0x20) - 'a') <= 'z' - 'a';
         }
 
         private static void VerifyChar(TextReader reader, char @char)
