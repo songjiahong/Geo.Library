@@ -11,7 +11,7 @@
     <Description>Lightweight 2D geospatial library without dependencies. Read and write GeoJSON (including Feature and FeatureCollection), WKT and WKB for all geometry types, check whether a point is inside a polygon or multipolygon, and calculate distance, bearing, length, area, centroid and bounding box.</Description>
     <PackageTags>geo gis geospatial spatial geometry geojson wkt wkb ewkt ewkb polygon point-in-polygon geofence haversine distance coordinates</PackageTags>
     <PackageProjectUrl>https://github.com/songjiahong/Geo.Library</PackageProjectUrl>
-    <PackageReleaseNotes>https://github.com/songjiahong/Geo.Library/blob/master/CHANGELOG.md</PackageReleaseNotes>
+    <PackageReleaseNotes>https://github.com/songjiahong/Geo.Library/blob/main/CHANGELOG.md</PackageReleaseNotes>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <AssemblyVersion>1.4.0.0</AssemblyVersion>

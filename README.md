@@ -108,4 +108,4 @@ The library is 2D: SRID, altitude (Z) and measure (M) values are accepted when r
   - `Simplify`: remove duplicate points and optionally collinear edges
 - `Rotation`: convert points between the regular and a rotated pole grid
 
-See the [changelog](https://github.com/songjiahong/Geo.Library/blob/master/CHANGELOG.md) for the changes of each version.
+See the [changelog](https://github.com/songjiahong/Geo.Library/blob/main/CHANGELOG.md) for the changes of each version.
