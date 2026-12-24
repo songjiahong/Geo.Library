@@ -10,6 +10,10 @@ namespace GeoLibrary
         public const double MinLatitude = -90;
         public const double MaxLatitude = 90;
         public const double EarthMeanRadius = 6371;  // in Kilometers
+
+        // EWKB flags
+        public const UInt32 ZFlag = 0x80000000;
+        public const UInt32 MFlag = 0x40000000;
         public const UInt32 SridFlag = 0x20000000;
     }
 }

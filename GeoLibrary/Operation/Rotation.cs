@@ -15,10 +15,10 @@ namespace GeoLibrary.Operation
         }
 
         /// <summary>
-        /// asdasd
+        /// Convert points between the regular and a rotated pole grid
         /// </summary>
         /// <param name="southPole">The virtual southpole, the "rotation axis" </param>
-        /// <param name="mode"></param>
+        /// <param name="mode">The direction of the conversion</param>
         public Rotation(Point southPole, Mode mode)
         {
             this.southPole = southPole;

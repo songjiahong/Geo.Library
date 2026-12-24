@@ -2,6 +2,7 @@
 using GeoLibrary.IO.GeoJson;
 using GeoLibrary.IO.Wkb;
 using GeoLibrary.IO.Wkt;
+using GeoLibrary.Operation;
 
 namespace GeoLibrary.Model
 {
@@ -20,6 +21,11 @@ namespace GeoLibrary.Model
             return WkbReader.Read(wkbHex);
         }
 
+        public static Geometry FromWkb(byte[] wkb)
+        {
+            return WkbReader.Read(wkb);
+        }
+
         public static Geometry FromGeoJson(string json)
         {
             return GeoJsonReader.Read(json);
@@ -30,9 +36,14 @@ namespace GeoLibrary.Model
             throw new Exception("Not supported type!");
         }
 
+        /// <summary>
+        /// Check whether the geometries share at least one point. Touching counts, and polygons include their inside.
+        /// </summary>
+        /// <param name="other">Geometry of any type</param>
+        /// <returns>true if intersect, false otherwise or if any of them is invalid</returns>
         public virtual bool IsIntersects(Geometry other)
         {
-            throw new Exception("Not supported type!");
+            return IntersectCheckOperator.IsIntersects(this, other);
         }
 
         public virtual Geometry Intersection(Geometry other)

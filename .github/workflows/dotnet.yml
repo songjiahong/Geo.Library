@@ -9,20 +9,22 @@ on:
 jobs:
   build:
 
-    runs-on: ubuntu-latest
-    # use release mode for all steps
-    env:
-      config: 'Release'
+    strategy:
+      matrix:
+        # windows also tests the netstandard2.0 build on .NET Framework
+        os: [ ubuntu-latest, windows-latest ]
+
+    runs-on: ${{ matrix.os }}
 
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v4
     - name: Setup .NET
-      uses: actions/setup-dotnet@v1
+      uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: 6.0.x
+        dotnet-version: 8.0.x
     - name: Restore dependencies
       run: dotnet restore
     - name: Build
-      run: dotnet build --configuration $config --no-restore
+      run: dotnet build --configuration Release --no-restore
     - name: Test
-      run: dotnet test GeoLibrary.Unit/GeoLibrary.Unit.csproj --configuration $config --no-restore --no-build --verbosity normal
+      run: dotnet test GeoLibrary.Unit/GeoLibrary.Unit.csproj --configuration Release --no-build --verbosity normal

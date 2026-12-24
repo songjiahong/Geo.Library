@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Globalization;
 using System.Text;
 using GeoLibrary.Model;
 
@@ -44,6 +43,12 @@ namespace GeoLibrary.IO.Wkt
                 case MultiPolygon multiPolygon:
                     BuildMultiPolygon(builder, multiPolygon);
                     return;
+                case MultiLineString multiLineString:
+                    BuildMultiLineString(builder, multiLineString);
+                    return;
+                case GeometryCollection collection:
+                    BuildGeometryCollection(builder, collection);
+                    return;
                 default:
                     throw new ArgumentException($"Not supported geometry type: {geometry.GetType()}");
             }
@@ -59,9 +64,9 @@ namespace GeoLibrary.IO.Wkt
 
         private static void BuildPointInner(StringBuilder builder, Point point)
         {
-            builder.Append(point.Longitude.ToString(CultureInfo.InvariantCulture));
+            builder.Append(NumberScanner.Format(point.Longitude));
             builder.Append(" ");
-            builder.Append(point.Latitude.ToString(CultureInfo.InvariantCulture));
+            builder.Append(NumberScanner.Format(point.Latitude));
         }
 
         private static void BuildMultiPoint(StringBuilder builder, MultiPoint multiPoint)
@@ -108,6 +113,32 @@ namespace GeoLibrary.IO.Wkt
                 if (i > 0) builder.Append(", ");
 
                 BuildLineString(builder, polygon[i], true);
+            }
+
+            builder.Append(")");
+        }
+
+        private static void BuildMultiLineString(StringBuilder builder, MultiLineString multiLineString)
+        {
+            builder.Append(WktTypes.MultiLineString).Append(" (");
+            for (var i = 0; i < multiLineString.Count; i++)
+            {
+                if (i > 0) builder.Append(", ");
+
+                BuildLineString(builder, multiLineString[i] as LineString, true);
+            }
+
+            builder.Append(")");
+        }
+
+        private static void BuildGeometryCollection(StringBuilder builder, GeometryCollection collection)
+        {
+            builder.Append(WktTypes.GeometryCollection).Append(" (");
+            for (var i = 0; i < collection.Count; i++)
+            {
+                if (i > 0) builder.Append(", ");
+
+                Build(builder, collection[i]);
             }
 
             builder.Append(")");

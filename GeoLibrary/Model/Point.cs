@@ -95,7 +95,7 @@ namespace GeoLibrary.Model
                 case Polygon polygon:
                     return IntersectCheckOperator.IsIntersects(this, polygon);
                 default:
-                    throw new Exception("Not supported type!");
+                    return base.IsIntersects(other);
             }
         }
 

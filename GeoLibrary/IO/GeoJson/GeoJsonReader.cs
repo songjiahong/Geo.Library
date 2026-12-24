@@ -1,319 +1,154 @@
-﻿using GeoLibrary.Extension;
-using GeoLibrary.Model;
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.IO;
 using System.Linq;
-using System.Text;
+using GeoLibrary.Model;
 
 namespace GeoLibrary.IO.GeoJson
 {
+    /// <summary>
+    /// Read GeoJSON (RFC 7946). Altitudes, bbox and foreign members are accepted but ignored.
+    /// </summary>
     public class GeoJsonReader
     {
-        private const string SpaceCharacters = " \t\n\r\b\f";
-        private const string KeyType = "type";
-        private const string KeyCoordinates = "coordinates";
-
+        /// <summary>
+        /// Read a geometry. The geometry of a Feature is returned if the json is a Feature.
+        /// </summary>
         public static Geometry Read(string json)
         {
-            var jsonObj = ParseObject(json);
-            if (jsonObj == null)
+            var members = JsonParser.ParseGeoJson(json);
+            switch (GetGeoJsonType(members))
             {
-                throw new ArgumentException("Invalid json object!");
+                case GeoJsonTypes.Feature:
+                    return ToFeature(members).Geometry;
+                case GeoJsonTypes.FeatureCollection:
+                    throw new ArgumentException("The json is a FeatureCollection, use FeatureCollection.FromGeoJson to read it");
+                default:
+                    return ToGeometry(members);
             }
+        }
 
-            if (jsonObj.ContainsKey(KeyType) == false || jsonObj.ContainsKey(KeyCoordinates) == false)
+        public static Feature ReadFeature(string json)
+        {
+            return ToFeature(JsonParser.ParseGeoJson(json));
+        }
+
+        public static FeatureCollection ReadFeatureCollection(string json)
+        {
+            var members = JsonParser.ParseGeoJson(json);
+            VerifyType(members, GeoJsonTypes.FeatureCollection);
+
+            return new FeatureCollection(GetObjects(members, GeoJsonTypes.Features).Select(ToFeature));
+        }
+
+        private static Feature ToFeature(Dictionary<string, object> members)
+        {
+            VerifyType(members, GeoJsonTypes.Feature);
+
+            members.TryGetValue(GeoJsonTypes.Geometry, out var geometry);
+            if (geometry != null && !(geometry is Dictionary<string, object>))
+                throw new ArgumentException("Invalid geometry of feature!");
+
+            members.TryGetValue(GeoJsonTypes.Properties, out var properties);
+            if (properties != null && !(properties is Dictionary<string, object>))
+                throw new ArgumentException("Invalid properties of feature!");
+
+            members.TryGetValue(GeoJsonTypes.Id, out var id);
+
+            return new Feature(
+                geometry == null ? null : ToGeometry((Dictionary<string, object>)geometry),
+                (Dictionary<string, object>)properties)
             {
+                Id = id
+            };
+        }
+
+        private static Geometry ToGeometry(Dictionary<string, object> members)
+        {
+            var type = GetGeoJsonType(members);
+            if (type == GeoJsonTypes.GeometryCollection)
+                return new GeometryCollection(GetObjects(members, GeoJsonTypes.Geometries).Select(ToGeometry));
+
+            if (members.TryGetValue(GeoJsonTypes.Coordinates, out var coordinates) == false)
                 throw new ArgumentException("Missing required property!");
-            }
 
-            switch (jsonObj[KeyType])
+            switch (type)
             {
                 case GeoJsonTypes.Point:
-                    return jsonObj[KeyCoordinates] as Point;
+                    // an empty array is an empty point
+                    return coordinates as Point ?? (ToList(coordinates, x => x).Count == 0 ? new Point() : throw InvalidCoordinates());
                 case GeoJsonTypes.LineString:
-                    return new LineString(jsonObj[KeyCoordinates] as List<Point>);
+                    return ToLineString(coordinates);
                 case GeoJsonTypes.Polygon:
-                    return GetPolygon(jsonObj[KeyCoordinates] as List<List<Point>>);
+                    return ToPolygon(coordinates);
                 case GeoJsonTypes.MultiPoint:
-                    return new MultiPoint(jsonObj[KeyCoordinates] as List<Point>);
+                    return new MultiPoint(ToList(coordinates, ToPoint));
+                case GeoJsonTypes.MultiLineString:
+                    return new MultiLineString(ToList(coordinates, ToLineString));
                 case GeoJsonTypes.MultiPolygon:
-                    var points = jsonObj[KeyCoordinates] as List<List<List<Point>>>;
-                    return new MultiPolygon(points.Select(GetPolygon).ToList());
+                    return new MultiPolygon(ToList(coordinates, ToPolygon));
                 default:
-                    throw new ArgumentException($"Not supported type: {jsonObj[KeyType]}!");
+                    throw new ArgumentException($"Not supported type: {type}!");
             }
         }
 
-        private static JsonObject ParseObject(string json)
+        private static Point ToPoint(object coordinates)
         {
-            var builder = new StringBuilder();
-            using (var reader = new StringReader(json))
+            return coordinates as Point ?? throw InvalidCoordinates();
+        }
+
+        private static LineString ToLineString(object coordinates)
+        {
+            return new LineString(ToList(coordinates, ToPoint));
+        }
+
+        private static Polygon ToPolygon(object coordinates)
+        {
+            return new Polygon(ToList(coordinates, ToLineString));
+        }
+
+        private static List<T> ToList<T>(object coordinates, Func<object, T> convert)
+        {
+            if (!(coordinates is List<object> items))
+                throw InvalidCoordinates();
+
+            var result = new List<T>(items.Count);
+            foreach (var item in items)
             {
-                if (SkipWhitespace(reader))
-                    return null;
-
-                VerifyChar(reader, '{');
-
-                JsonObject jsonObject = new JsonObject();
-                if (SkipWhitespace(reader))
-                    return null;
-
-                while (ParseJsonObject(reader, builder, ref jsonObject))
-                {
-                    if (SkipWhitespace(reader))
-                        return null;
-
-                    if (reader.Peek() == ',')
-                    {
-                        reader.Read();
-                        continue;
-                    }
-
-                    if (reader.Peek() == '}')
-                    {
-                        return jsonObject;
-                    }
-
-                    throw new ArgumentException("Invalid json");
-                }
-
-                return null;
-            }
-        }
-
-        private static Polygon GetPolygon(List<List<Point>> points)
-        {
-            if (points.Count == 1)
-            {
-                return new Polygon(points[0]);
-            }
-            else
-            {
-                var rings = new List<LineString>();
-                foreach (var arr in points)
-                {
-                    rings.Add(new LineString(arr));
-                }
-
-                return new Polygon(rings);
-            }
-        }
-
-        private static bool ParseJsonObject(TextReader reader, StringBuilder builder, ref JsonObject jsonObject)
-        {
-            if (SkipWhitespace(reader))
-                return false;
-
-            VerifyChar(reader, '"');
-            var name = ReadString(reader, builder);
-            if (SkipWhitespace(reader))
-                return false;
-
-            VerifyChar(reader, ':');
-            if (SkipWhitespace(reader))
-                return false;
-
-            if (reader.Peek() == '"')
-            {
-                reader.Read();
-                var val = ReadString(reader, builder);
-
-                jsonObject.Add(name, val);
-
-                return true;
+                result.Add(convert(item));
             }
 
-            if (reader.Peek() == '[')
-            {
-                reader.Read();
-                if (SkipWhitespace(reader))
-                    return false;
-
-                if (IsDigit((char)reader.Peek()))
-                {
-                    jsonObject.Add(name, ReadPoint(reader, builder));
-
-                    return true;
-                }
-
-                if (reader.Peek() == '[')
-                {
-                    reader.Read();
-                    if (SkipWhitespace(reader))
-                        return false;
-
-                    if (IsDigit((char)reader.Peek()))
-                    {
-                        jsonObject.Add(name, ReadPointArray(reader, builder));
-
-                        return true;
-                    }
-
-                    if (reader.Peek() == '[')
-                    {
-                        reader.Read();
-                        if (SkipWhitespace(reader))
-                            return false;
-
-                        if (IsDigit((char)reader.Peek()))
-                        {
-                            jsonObject.Add(name, ReadPointArrayArray(reader, builder));
-
-                            return true;
-                        }
-
-                        if (reader.Peek() == '[')
-                        {
-                            reader.Read();
-                            if (SkipWhitespace(reader))
-                                return false;
-
-                            if (IsDigit((char)reader.Peek()))
-                            {
-                                jsonObject.Add(name, ReadPointTripleArray(reader, builder));
-
-                                return true;
-                            }
-                        }
-                    }
-                }
-            }
-
-            return false;
+            return result;
         }
 
-        private static string ReadString(TextReader reader, StringBuilder builder)
+        private static IEnumerable<Dictionary<string, object>> GetObjects(Dictionary<string, object> members, string name)
         {
-            ClearStringBuilder(builder);
+            if (members.TryGetValue(name, out var value) == false)
+                throw new ArgumentException("Missing required property!");
 
-            while (reader.IsEOT() == false && reader.Peek() != '"')
-            {
-                builder.Append((char)reader.Read());
-            }
+            if (!(value is List<object> items))
+                throw new ArgumentException($"Invalid {name}!");
 
-            VerifyChar(reader, '"');
-
-            return builder.ToString();
+            return items.Select(x => x as Dictionary<string, object> ?? throw new ArgumentException($"Invalid {name}!"));
         }
 
-        /// <summary>
-        /// Skip white space and escape characters
-        /// </summary>
-        /// <param name="reader">source text reader</param>
-        /// <returns>true if reach end of text, false otherwise</returns>
-        private static bool SkipWhitespace(TextReader reader)
+        private static string GetGeoJsonType(Dictionary<string, object> members)
         {
-            while (reader.IsEOT() == false && SpaceCharacters.IndexOf((char)reader.Peek()) != -1)
-            {
-                reader.Read();
-            }
+            if (members.TryGetValue(GeoJsonTypes.Type, out var type) == false)
+                throw new ArgumentException("Missing required property!");
 
-            return reader.IsEOT();
+            return type as string ?? throw new ArgumentException($"Not supported type: {type}!");
         }
 
-        private static void VerifyChar(TextReader reader, char @char)
+        private static void VerifyType(Dictionary<string, object> members, string expected)
         {
-            if (reader.Peek() != @char)
-                throw new ArgumentException($"Invalid Json! Expect '{@char}' but '{reader.Peek()}'");
-
-            reader.Read();
+            var type = GetGeoJsonType(members);
+            if (type != expected)
+                throw new ArgumentException($"Expect type {expected} but {type}!");
         }
 
-        private static void ClearStringBuilder(StringBuilder builder)
+        private static ArgumentException InvalidCoordinates()
         {
-            if (builder.Length > 0)
-            {
-                builder.Remove(0, builder.Length);
-            }
-        }
-
-        private static bool IsDigit(char ch)
-        {
-            return ch != -1 && ch >= '0' && ch <= '9' || ch == '.' || ch == '-' || ch == 'e' || ch == 'E';
-        }
-
-        private static double ReadDouble(TextReader reader, StringBuilder builder)
-        {
-            ClearStringBuilder(builder);
-            // skip whitespaces in head
-            SkipWhitespace(reader);
-
-            while (IsDigit((char)reader.Peek()))
-                builder.Append((char)reader.Read());
-
-            return builder.Length == 0 ? throw new ArgumentException("Invalid number") : double.Parse(builder.ToString(), CultureInfo.InvariantCulture);
-        }
-
-        private static Point ReadPoint(TextReader reader, StringBuilder builder, bool verifyBeginning = false)
-        {
-            if (verifyBeginning)
-            {
-                VerifyChar(reader, '[');
-            }
-
-            double longitude = ReadDouble(reader, builder);
-            SkipWhitespace(reader);
-            VerifyChar(reader, ',');
-            SkipWhitespace(reader);
-            double latitude = ReadDouble(reader, builder);
-            SkipWhitespace(reader);
-            VerifyChar(reader, ']');
-
-            return new Point(longitude, latitude);
-        }
-
-        private static List<T> ReadPoints<T>(TextReader reader, StringBuilder builder, Func<TextReader, StringBuilder, bool, T> readFunc, bool verifyBeginning = false)
-        {
-            if (verifyBeginning)
-            {
-                VerifyChar(reader, '[');
-            }
-
-            var points = new List<T>();
-            var isFirst = true;
-            while (true)
-            {
-                if (SkipWhitespace(reader))
-                    return null;
-
-                points.Add(readFunc(reader, builder, verifyBeginning || !isFirst));
-                if (isFirst)
-                    isFirst = false;
-
-                if (SkipWhitespace(reader))
-                    return null;
-
-                if (reader.Peek() == ',')
-                {
-                    reader.Read();
-                    continue;
-                }
-
-                if (reader.Peek() == ']')
-                {
-                    reader.Read();
-                    break;
-                }
-            }
-
-            return points;
-        }
-
-        private static List<Point> ReadPointArray(TextReader reader, StringBuilder builder, bool verifyBeginning = false)
-        {
-            return ReadPoints(reader, builder, ReadPoint, verifyBeginning);
-        }
-
-        private static List<List<Point>> ReadPointArrayArray(TextReader reader, StringBuilder builder, bool verifyBeginning = false)
-        {
-            return ReadPoints(reader, builder, ReadPointArray, verifyBeginning);
-        }
-
-        private static List<List<List<Point>>> ReadPointTripleArray(TextReader reader, StringBuilder builder, bool verifyBeginning = false)
-        {
-            return ReadPoints(reader, builder, ReadPointArrayArray, verifyBeginning);
+            return new ArgumentException("Invalid coordinates!");
         }
     }
 }

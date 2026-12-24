@@ -3,30 +3,40 @@
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0;netstandard2.1</TargetFrameworks>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-    <Version>1.3.0</Version>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <Version>1.4.0</Version>
     <Authors>Jiahong Song</Authors>
     <Company></Company>
-    <Description>Geo 2D library to read/write to geojson/wkt/wkb and do intersection, union, difference etc calculation. Support point, lineString, mulitpoint, polygon, multipolygon.</Description>
-    <RepositoryUrl></RepositoryUrl>
-    <PackageTags>geo,wkt,wkb,geojson</PackageTags>
+    <Description>Lightweight 2D geospatial library without dependencies. Read and write GeoJSON (including Feature and FeatureCollection), WKT and WKB for all geometry types, check whether a point is inside a polygon or multipolygon, and calculate distance, bearing, length, area, centroid and bounding box.</Description>
+    <PackageTags>geo gis geospatial spatial geometry geojson wkt wkb ewkt ewkb polygon point-in-polygon geofence haversine distance coordinates</PackageTags>
     <PackageProjectUrl>https://github.com/songjiahong/Geo.Library</PackageProjectUrl>
-    <PackageLicenseUrl></PackageLicenseUrl>
-    <AssemblyVersion>1.3.0.0</AssemblyVersion>
-    <FileVersion>1.3.0.0</FileVersion>
-    <PackageLicenseFile>LICENSE</PackageLicenseFile>
-    <ReleaseVersion>1.3.0</ReleaseVersion>
+    <PackageReleaseNotes>https://github.com/songjiahong/Geo.Library/blob/master/CHANGELOG.md</PackageReleaseNotes>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <AssemblyVersion>1.4.0.0</AssemblyVersion>
+    <FileVersion>1.4.0.0</FileVersion>
+    <ReleaseVersion>1.4.0</ReleaseVersion>
+  </PropertyGroup>
+
+  <!-- Let users step into the source when debugging -->
+  <PropertyGroup>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+  <!-- Fail the pack if the public API is not compatible with the last release -->
+  <PropertyGroup>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion>1.3.0</PackageValidationBaselineVersion>
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="IO/Wkt/WktReader.Netstandard2.cs" Condition="'$(TargetFramework)'=='netstandard2.1'" />
-    <Compile Remove="IO/Wkt/WktReader.Netstandard21.cs" Condition="'$(TargetFramework)'=='netstandard2.0'" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Include="..\LICENSE">
-      <Pack>True</Pack>
-      <PackagePath></PackagePath>
-    </None>
+    <None Include="..\LICENSE" Pack="true" PackagePath="" />
+    <None Include="..\README.md" Pack="true" PackagePath="" />
   </ItemGroup>
 
 </Project>

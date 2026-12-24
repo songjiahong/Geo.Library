@@ -5,7 +5,6 @@
 
 using System;
 using System.IO;
-using System.Linq;
 using System.Text;
 
 namespace GeoLibrary.IO.Wkb
@@ -98,7 +97,12 @@ namespace GeoLibrary.IO.Wkb
 
         private byte[] ReadReversedBytes(int count)
         {
-            return ReadBytes(count).Reverse().ToArray();
+            var bytes = ReadBytes(count);
+            if (bytes.Length < count)
+                throw new EndOfStreamException();
+
+            Array.Reverse(bytes);
+            return bytes;
         }
     }
 }

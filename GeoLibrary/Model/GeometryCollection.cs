@@ -3,9 +3,15 @@ using System.Linq;
 
 namespace GeoLibrary.Model
 {
-    public abstract class GeometryCollection : Geometry
+    /// <summary>
+    /// Collection of any geometries, and the base of the collections for one type
+    /// </summary>
+    public class GeometryCollection : Geometry
     {
-        protected abstract GeometryCollection CreateNew();
+        protected virtual GeometryCollection CreateNew()
+        {
+            return new GeometryCollection();
+        }
 
         public int Count => Geometries?.Count ?? 0;
 
@@ -25,6 +31,26 @@ namespace GeoLibrary.Model
         public override bool IsValid => !IsEmpty && Geometries.All(x => x.IsValid);
 
         public Geometry this[int index] => Geometries[index];
+
+        public override bool Equals(object obj)
+        {
+            if (ReferenceEquals(this, obj)) return true;
+
+            if (!(obj is GeometryCollection other) || GetType() != other.GetType()) return false;
+
+            if (IsValid != other.IsValid)
+                return false;
+
+            if (!IsValid)
+                return true;
+
+            return Geometries.SequenceEqual(other.Geometries);
+        }
+
+        public override int GetHashCode()
+        {
+            return base.GetHashCode();
+        }
 
         public override Geometry Clone()
         {

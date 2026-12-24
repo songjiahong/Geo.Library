@@ -83,7 +83,7 @@ namespace GeoLibrary.Model
                 case MultiPoint multiPoint:
                     return IntersectCheckOperator.IsIntersects(multiPoint, this);
                 default:
-                    throw new Exception("Not supported type!");
+                    return base.IsIntersects(other);
             }
         }
 

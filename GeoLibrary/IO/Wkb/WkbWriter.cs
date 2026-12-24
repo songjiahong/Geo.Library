@@ -1,7 +1,6 @@
 ﻿using GeoLibrary.Model;
 using System;
 using System.IO;
-using System.Text;
 
 namespace GeoLibrary.IO.Wkb
 {
@@ -42,13 +41,15 @@ namespace GeoLibrary.IO.Wkb
 
         private static string ToHex(byte[] bytes)
         {
-            var builder = new StringBuilder();
-            foreach (var b in bytes)
+            const string digits = "0123456789ABCDEF";
+            var chars = new char[bytes.Length * 2];
+            for (var i = 0; i < bytes.Length; i++)
             {
-                builder.Append(b.ToString("X2"));
+                chars[i * 2] = digits[bytes[i] >> 4];
+                chars[i * 2 + 1] = digits[bytes[i] & 0xF];
             }
 
-            return builder.ToString();
+            return new string(chars);
         }
 
         private static GeometryType GetGeometryType(Geometry geometry)
@@ -63,6 +64,10 @@ namespace GeoLibrary.IO.Wkb
                 return GeometryType.Polygon;
             if (geometry is MultiPolygon)
                 return GeometryType.MultiPolygon;
+            if (geometry is MultiLineString)
+                return GeometryType.MultiLineString;
+            if (geometry is GeometryCollection)
+                return GeometryType.GeometryCollection;
 
             throw new ArgumentException($"Not supported geometry {geometry.GetType().Name}");
         }
@@ -80,17 +85,14 @@ namespace GeoLibrary.IO.Wkb
                 case Point point:
                     WritePoint(point, writer);
                     break;
-                case MultiPoint multiPoint:
-                    WriteMultiPoint(multiPoint, writer);
-                    break;
                 case LineString lineString:
                     WriteLineString(lineString, writer);
                     break;
                 case Polygon polygon:
                     WritePolygon(polygon, writer);
                     break;
-                case MultiPolygon multiPolygon:
-                    WriteMultiPolygon(multiPolygon, writer);
+                case GeometryCollection collection:
+                    WriteGeometryCollection(collection, writer);
                     break;
                 default:
                     break;
@@ -101,15 +103,6 @@ namespace GeoLibrary.IO.Wkb
         {
             writer.Write(point.Longitude);
             writer.Write(point.Latitude);
-        }
-
-        private static void WriteMultiPoint(MultiPoint multiPoint, BinaryWriter writer)
-        {
-            writer.Write((UInt32)multiPoint.Count);
-            for (int i = 0; i < multiPoint.Count; i++)
-            {
-                WriteGeometry(multiPoint[i] as Point, writer);
-            }
         }
 
         private static void WriteLineString(LineString lineString, BinaryWriter writer)
@@ -130,12 +123,12 @@ namespace GeoLibrary.IO.Wkb
             }
         }
 
-        private static void WriteMultiPolygon(MultiPolygon multiPolygon, BinaryWriter writer)
+        private static void WriteGeometryCollection(GeometryCollection collection, BinaryWriter writer)
         {
-            writer.Write((UInt32)multiPolygon.Count);
-            for (int i = 0; i < multiPolygon.Count; i++)
+            writer.Write((UInt32)collection.Count);
+            for (int i = 0; i < collection.Count; i++)
             {
-                WriteGeometry(multiPolygon[i], writer);
+                WriteGeometry(collection[i], writer);
             }
         }
     }

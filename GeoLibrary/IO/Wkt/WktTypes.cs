@@ -8,5 +8,6 @@
         public const string MultiPoint = "MULTIPOINT";
         public const string MultiLineString = "MULTILINESTRING";
         public const string MultiPolygon = "MULTIPOLYGON";
+        public const string GeometryCollection = "GEOMETRYCOLLECTION";
     }
 }

@@ -1,5 +1,4 @@
 ﻿using GeoLibrary.Operation;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -76,9 +75,8 @@ namespace GeoLibrary.Model
                         }
                     }
                     return false;
-                case Polygon polygon:
                 default:
-                    throw new Exception("Not supported type!");
+                    return base.IsIntersects(other);
             }
         }
 

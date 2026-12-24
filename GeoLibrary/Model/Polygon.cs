@@ -1,5 +1,4 @@
 ﻿using GeoLibrary.Operation;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -133,9 +132,8 @@ namespace GeoLibrary.Model
                         }
                     }
                     return false;
-                case Polygon polygon:
                 default:
-                    throw new Exception("Not supported type!");
+                    return base.IsIntersects(other);
             }
         }
 
@@ -152,33 +150,28 @@ namespace GeoLibrary.Model
             var areaTotal = 0d;
             var latCalc = 0d;
             var lngCalc = 0d;
-
-            foreach (var ring in LineStrings)
+            for (var index = 0; index < Count; index++)
             {
-                var n = ring.Count - 1;
-                var area = 0d;
-                var lng = 0d;
-                var lat = 0d;
-                for (int i = 0; i < n; i++)
+                var ring = LineStrings[index];
+                var sign = GetRingSign(index);
+                for (var i = 0; i < ring.Count - 1; i++)
                 {
                     var p1 = ring[i];
-                    var p2 = ring[(i + 1) % n];
-                    area += p1.Longitude * p2.Latitude - p2.Longitude * p1.Latitude;
-                    lng += (p1.Longitude + p2.Longitude) * (p1.Longitude * p2.Latitude - p2.Longitude * p1.Latitude);
-                    lat += (p1.Latitude + p2.Latitude) * (p1.Longitude * p2.Latitude - p2.Longitude * p1.Latitude);
+                    var p2 = ring[i + 1];
+                    var cross = sign * (p1.Longitude * p2.Latitude - p2.Longitude * p1.Latitude);
+                    areaTotal += cross / 2;
+                    lngCalc += (p1.Longitude + p2.Longitude) * cross;
+                    latCalc += (p1.Latitude + p2.Latitude) * cross;
                 }
-                area /= 2;
-                lng /= 6 * area;
-                lat /= 6 * area;
-
-                areaTotal += area;
-                latCalc += lat * area;
-                lngCalc += lng * area;
             }
 
-            return new Point(lngCalc / areaTotal, latCalc / areaTotal);
+            return new Point(lngCalc / (6 * areaTotal), latCalc / (6 * areaTotal));
         }
 
+        /// <summary>
+        /// Planar area in square degrees with holes excluded, negative if the outer ring is clockwise.
+        /// Use SphericalArea for the area on the earth surface.
+        /// </summary>
         public double Area
         {
             get
@@ -187,23 +180,35 @@ namespace GeoLibrary.Model
                     return 0;
 
                 var areaTotal = 0d;
-                foreach (var ring in LineStrings)
+                for (var index = 0; index < Count; index++)
                 {
-                    var n = ring.Count - 1;
-                    var area = 0d;
-                    for (int i = 0; i < n; i++)
-                    {
-                        var p1 = ring[i];
-                        var p2 = ring[(i + 1) % n];
-                        area += p1.Longitude * p2.Latitude - p2.Longitude * p1.Latitude;
-                    }
-                    area /= 2;
-
-                    areaTotal += area;
+                    areaTotal += GetRingSign(index) * GetSignedArea(LineStrings[index]);
                 }
 
                 return areaTotal;
             }
+        }
+
+        /// <summary>
+        /// Holes should wind opposite to the outer ring so that they are subtracted, but not all sources follow it
+        /// </summary>
+        /// <returns>-1 if the ring is a hole with same direction as the outer ring, 1 otherwise</returns>
+        private int GetRingSign(int index)
+        {
+            return index > 0 && GetSignedArea(LineStrings[index]) * GetSignedArea(LineStrings[0]) > 0 ? -1 : 1;
+        }
+
+        private static double GetSignedArea(LineString ring)
+        {
+            var area = 0d;
+            for (var i = 0; i < ring.Count - 1; i++)
+            {
+                var p1 = ring[i];
+                var p2 = ring[i + 1];
+                area += p1.Longitude * p2.Latitude - p2.Longitude * p1.Latitude;
+            }
+
+            return area / 2;
         }
     }
 }
